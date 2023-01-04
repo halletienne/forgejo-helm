@@ -2,13 +2,8 @@ platform: linux/amd64
 
 when:
   event: 
-    - push
     - pull_request
-    - manual
     - tag
-  branch:
-    exclude:
-      - pages
 
 pipeline:
   deps:
