@@ -9,6 +9,7 @@
     "npm": ">=8.0.0"
   },
   "scripts": {
+    "changelog": "node tools/changelog.mjs",
     "readme:lint": "markdownlint *.md -f",
     "readme:parameters": "readme-generator -v values.yaml -r README.md"
   },
