@@ -7,8 +7,8 @@ when:
   repo: forgejo-contrib/forgejo-helm
 
 pipeline:
-  deps:
-    image: ghcr.visualon.de/visualon/renovate:34.82.0
+  renovate:
+    image: ghcr.io/visualon/renovate:34.82.0
     pull: true
     commands:
       - renovate $${CI_REPO}
