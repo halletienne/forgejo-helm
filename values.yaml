@@ -24,12 +24,12 @@ clusterDomain: cluster.local
 ## @section Image
 ## @param image.registry image registry, e.g. gcr.io,docker.io
 ## @param image.repository Image to start for this pod
-## @param image.tag Visit: [Image tag](https://hub.docker.com/r/gitea/gitea/tags?page=1&ordering=last_updated). Defaults to `appVersion` within Chart.yaml.
+## @param image.tag Visit: [Image tag](https://codeberg.org/forgejo/-/packages/container/forgejo/versions). Defaults to `appVersion` within Chart.yaml.
 ## @param image.pullPolicy Image pull policy
-## @param image.rootless Wether or not to pull the rootless version of Gitea, only works on Gitea 1.14.x or higher
+## @param image.rootless Wether or not to pull the rootless version of Forgejo, only works on Forgejo 1.14.x or higher
 image:
-  registry: ""
-  repository: gitea/gitea
+  registry: "codeberg.org"
+  repository: forgejo/forgejo
   # Overrides the image tag whose default is the chart appVersion.
   tag: ""
   pullPolicy: Always
@@ -66,7 +66,7 @@ containerSecurityContext: {}
 ## @deprecated The securityContext variable has been split two:
 ## - containerSecurityContext
 ## - podSecurityContext.
-## @param securityContext Run init and Gitea containers as a specific securityContext
+## @param securityContext Run init and Forgejo containers as a specific securityContext
 securityContext: {}
 
 ## @section Service
@@ -186,7 +186,7 @@ dnsConfig: {}
 ## @param statefulset.env  Additional environment variables to pass to containers
 ## @param statefulset.terminationGracePeriodSeconds How long to wait until forcefully kill the pod
 ## @param statefulset.labels Labels for the statefulset
-## @param statefulset.annotations Annotations for the Gitea StatefulSet to be created
+## @param statefulset.annotations Annotations for the Forgejo StatefulSet to be created
 statefulset:
   env: []
     # - name: VARIABLE
@@ -216,13 +216,13 @@ persistence:
   storageClass:
   subPath:
 
-## @param extraVolumes Additional volumes to mount to the Gitea statefulset
+## @param extraVolumes Additional volumes to mount to the Forgejo statefulset
 extraVolumes: []
 # - name: postgres-ssl-vol
 #   secret:
 #     secretName: gitea-postgres-ssl
 
-## @param extraContainerVolumeMounts Mounts that are only mapped into the Gitea runtime/main container, to e.g. override custom templates.
+## @param extraContainerVolumeMounts Mounts that are only mapped into the Forgejo runtime/main container, to e.g. override custom templates.
 extraContainerVolumeMounts: []
 
 ## @param extraInitVolumeMounts Mounts that are only mapped into the init-containers. Can be used for additional preconfiguration.
@@ -232,7 +232,7 @@ extraInitVolumeMounts: []
 ## - extraContainerVolumeMounts
 ## - extraInitVolumeMounts
 ## As an example, can be used to mount a client cert when connecting to an external Postgres server.
-## @param extraVolumeMounts **DEPRECATED** Additional volume mounts for init containers and the Gitea main container
+## @param extraVolumeMounts **DEPRECATED** Additional volume mounts for init containers and the Forgejo main container
 extraVolumeMounts: []
 # - name: postgres-ssl-vol
 #   readOnly: true
@@ -268,10 +268,10 @@ signing:
 ## @section Gitea
 #
 gitea:
-  ## @param gitea.admin.username Username for the Gitea admin user
+  ## @param gitea.admin.username Username for the Forgejo admin user
   ## @param gitea.admin.existingSecret Use an existing secret to store admin user credentials
-  ## @param gitea.admin.password Password for the Gitea admin user
-  ## @param gitea.admin.email Email for the Gitea admin user
+  ## @param gitea.admin.password Password for the Forgejo admin user
+  ## @param gitea.admin.email Email for the Forgejo admin user
   admin:
     #existingSecret: gitea-admin-secret
     existingSecret:
@@ -279,8 +279,8 @@ gitea:
     password: r8sA8CPHD9!bt6d
     email: "gitea@local.domain"
 
-  ## @param gitea.metrics.enabled Enable Gitea metrics
-  ## @param gitea.metrics.serviceMonitor.enabled Enable Gitea metrics service monitor
+  ## @param gitea.metrics.enabled Enable Forgejo metrics
+  ## @param gitea.metrics.serviceMonitor.enabled Enable Forgejo metrics service monitor
   metrics:
     enabled: false
     serviceMonitor:
@@ -319,9 +319,9 @@ gitea:
     #   customProfileUrl:
     #   customEmailUrl:
 
-  ## @param gitea.config  Configuration for the Gitea server,ref: [config-cheat-sheet](https://docs.gitea.io/en-us/config-cheat-sheet/)
+  ## @param gitea.config  Configuration for the Forgejo server,ref: [config-cheat-sheet](https://docs.gitea.io/en-us/config-cheat-sheet/)
   config: {}
-  #  APP_NAME: "Gitea: Git with a cup of tea"
+  #  APP_NAME: "Forgejo: Git with a cup of tea"
   #  RUN_MODE: dev
   #
   #  server:
@@ -340,7 +340,7 @@ gitea:
   ## @param gitea.additionalConfigFromEnvs Additional configuration sources from environment variables
   additionalConfigFromEnvs: []
 
-  ## @param gitea.podAnnotations Annotations for the Gitea pod
+  ## @param gitea.podAnnotations Annotations for the Forgejo pod
   podAnnotations: {}
 
   ## @section LivenessProbe
@@ -404,63 +404,83 @@ gitea:
     failureThreshold: 10
 
 ## @section Memcached
+## @descriptionStart
+## Memcached is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/memcached) if enabled in the values. Complete Configuration can be taken from their website.
+## @descriptionEnd
 #
-## @param memcached.enabled Memcached is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/memcached) if enabled in the values. Complete Configuration can be taken from their website.
-## @param memcached.service.port Port for Memcached
+## @param memcached.enabled Enable Memcached
+## @param memcached.service.ports.memcached Port for Memcached
 memcached:
   enabled: true
   service:
-    port: 11211
+    ports:
+      memcached: 11211
 
 ## @section PostgreSQL
+## @descriptionStart
+## PostgreSQL is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/postgresql) if enabled in the values. Complete Configuration can be taken from their website.
+## @descriptionEnd
 #
 ## @param postgresql.enabled Enable PostgreSQL
-## @param postgresql.global.postgresql.postgresqlDatabase PostgreSQL database (overrides postgresqlDatabase)
-## @param postgresql.global.postgresql.postgresqlUsername PostgreSQL username (overrides postgresqlUsername)
-## @param postgresql.global.postgresql.postgresqlPassword PostgreSQL admin password (overrides postgresqlPassword)
-## @param postgresql.global.postgresql.servicePort PostgreSQL port (overrides service.port)
-## @param postgresql.persistence.size PVC Storage Request for PostgreSQL volume
+## @param postgresql.auth.database PostgreSQL database 
+## @param postgresql.auth.username PostgreSQL username 
+## @param postgresql.auth.password PostgreSQL username 
+## @param postgresql.auth.postgresPassword PostgreSQL admin password
+## @param postgresql.primary.service.ports.postgresql Port to connect to PostgreSQL service
+## @param postgresql.primary.persistence.size PVC Storage Request for PostgreSQL volume
 postgresql:
   enabled: true
-  global:
-    postgresql:
-      postgresqlDatabase: gitea
-      postgresqlUsername: gitea
-      postgresqlPassword: gitea
-      servicePort: 5432
-  persistence:
-    size: 10Gi
+  auth:
+    database: gitea
+    username: gitea
+    password: gitea
+    postgresPassword: gitea
+  primary:
+    service:
+      ports:
+        postgresql: 5432
+    persistence:
+      size: 10Gi
 
 ## @section MySQL
+## @descriptionStart
+## MySQL is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/mysql) if enabled in the values. Complete Configuration can be taken from their website.
+## @descriptionEnd
+#
 #
 ## @param mysql.enabled Enable MySQL
-## @param mysql.root.password Password for the root user. Ignored if existing secret is provided
-## @param mysql.db.user Username of new user to create.
-## @param mysql.db.password Password for the new user.Ignored if existing secret is provided
-## @param mysql.db.name Name for new database to create.
-## @param mysql.service.port Port to connect to MySQL service
-## @param mysql.persistence.size PVC Storage Request for MySQL volume
+## @param mysql.auth.database Name for new database to create.
+## @param mysql.auth.username Username of new user to create.
+## @param mysql.auth.password Password for the new user.Ignored if existing secret is provided
+## @param mysql.auth.rootPassword Password for the root user. Ignored if existing secret is provided
+## @param mysql.primary.service.ports.mysql Port to connect to MySQL service
+## @param mysql.primary.persistence.size PVC Storage Request for MySQL volume
 mysql:
   enabled: false
-  root:
+  auth:
+    database: gitea
+    username: gitea
     password: gitea
-  db:
-    user: gitea
-    password: gitea
-    name: gitea
-  service:
-    port: 3306
-  persistence:
-    size: 10Gi
+    rootPassword: gitea
+  primary:
+    service:
+      ports:
+        mysql: 3306
+    persistence:
+      size: 10Gi
 
 ## @section MariaDB
+## @descriptionStart
+## MariaDB is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/mariadb) if enabled in the values. Complete Configuration can be taken from their website.
+## @descriptionEnd
+#
 #
 ## @param mariadb.enabled Enable MariaDB
 ## @param mariadb.auth.database Name of the database to create.
 ## @param mariadb.auth.username Username of the new user to create.
 ## @param mariadb.auth.password Password for the new user. Ignored if existing secret is provided
 ## @param mariadb.auth.rootPassword Password for the root user.
-## @param mariadb.primary.service.port Port to connect to MariaDB service
+## @param mariadb.primary.service.ports.mysql Port to connect to MariaDB service
 ## @param mariadb.primary.persistence.size Persistence size for MariaDB
 mariadb:
   enabled: false
@@ -471,7 +491,8 @@ mariadb:
     rootPassword: gitea
   primary:
     service:
-      port: 3306
+      ports:
+        mysql: 3306
     persistence:
       size: 10Gi
 
