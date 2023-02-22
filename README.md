@@ -25,7 +25,7 @@ Dependencies:
 ## Installing
 
 ```sh
-helm install oci://codeberg.org/forgejo-contrib/forgejo
+helm install forgejo oci://codeberg.org/forgejo-contrib/forgejo
 ```
 
 When upgrading, please refer to the [Upgrading](#upgrading) section at the bottom
