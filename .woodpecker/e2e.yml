@@ -12,8 +12,9 @@ services:
   docker:
     image: docker:dind
     environment:
-      DOCKER_HOST: tcp://docker:2375
-      DOCKER_TLS_CERTDIR: ''    
+      DOCKER_TLS_CERTDIR: '' 
+    command: [ "--storage-driver=vfs", "--tls=false" ]
+    privileged: true   
 
 matrix:
   k8s:
@@ -31,7 +32,7 @@ pipeline:
       - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community docker-cli kind
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - sleep 30s
-      - docker info
+      - docker --tls=false info
       - kind create cluster --help
       - kind create cluster --name chart-testing --image kindest/node:${k8s} --wait 60s
       - kind get clusters
