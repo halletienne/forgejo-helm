@@ -19,15 +19,16 @@ pipeline:
     image: alpine:3.17.2
     pull: true
     commands:
-      - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing kind
+      - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community kind
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kind create cluster --name chart-testing --node-image kindest/node:${k8s} --wait 60s
+      - kind get clusters
 
   chart-testing:
     image: alpine:3.17.2
     pull: true
     commands:
-      - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing helm kubectl kind
+      - apk add --no-cache helm kubectl
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kubectl get no -o wide
 
@@ -35,7 +36,7 @@ pipeline:
     image: alpine:3.17.2
     pull: true
     commands:
-      - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing kind
+      - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community kind
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kind delete cluster--name chart-testing
     when:
