@@ -10,7 +10,9 @@ when:
 
 services:
   docker:
-    image: docker:dind
+    image: docker:dind-rootless
+    environment:
+      DOCKER_TLS_CERTDIR: ''    
 
 matrix:
   k8s:
@@ -27,7 +29,7 @@ pipeline:
     commands:
       - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community docker-cli kind
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
-      - sleep 15s
+      - sleep 30s
       - kind create cluster --help
       - kind create cluster --name chart-testing --image kindest/node:${k8s} --wait 60s
       - kind get clusters
