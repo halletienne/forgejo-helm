@@ -12,9 +12,8 @@ services:
   docker:
     image: docker:dind
     environment:
-      DOCKER_TLS_CERTDIR: '' 
-    command: [ "--storage-driver=vfs", "--tls=false" ]
-    privileged: true   
+      DOCKER_TLS_CERTDIR: ''
+    command: ['--storage-driver=vfs', '--tls=false']
 
 matrix:
   k8s:
