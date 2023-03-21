@@ -8,13 +8,6 @@ when:
     - main
     - release/**
 
-services:
-  docker:
-    image: docker:dind
-    environment:
-      DOCKER_TLS_CERTDIR: ''
-    command: ['--storage-driver=vfs', '--tls=false']
-
 matrix:
   k8s:
     # from https://hub.docker.com/r/kindest/node/tags
@@ -25,16 +18,14 @@ pipeline:
   create-cluster:
     image: alpine:3.17.2
     pull: true
-    environment:
-      DOCKER_HOST: tcp://docker:2375
     commands:
       - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community docker-cli kind
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
-      - sleep 30s
-      - docker --tls=false info
+      - docker info
       - kind create cluster --help
       - kind create cluster --name chart-testing --image kindest/node:${k8s} --wait 60s
       - kind get clusters
+      - docker ps
 
   chart-testing:
     image: alpine:3.17.2
@@ -47,12 +38,11 @@ pipeline:
   delete-cluster:
     image: alpine:3.17.2
     pull: true
-    environment:
-      DOCKER_HOST: tcp://docker:2375
     commands:
       - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community docker-cli kind
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kind delete cluster--name chart-testing
+      - docker info
     when:
       status:
         - success
