@@ -31,12 +31,11 @@ pipeline:
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - sleep 15s
       - docker info
-      - kind create cluster --help
       - kind create cluster --config e2e/kind.cluster.yml --image kindest/node:${k8s} --wait 1m
       - kind get clusters
       - docker ps
       #replace localhost or 0.0.0.0 in the kubeconfig file with "docker", in order to be able to reach the cluster through the docker service
-      - sed -i -E -e 's/localhost|0\.0\.0\.0/'docker'/g' $${KUBECONFIG}
+      - sed -i -E -e 's/localhost|0\.0\.0\.0/docker/g' $${KUBECONFIG}
 
   chart-testing:
     image: alpine:3.17.2
@@ -46,18 +45,3 @@ pipeline:
       - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing kubectl
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kubectl get no -o wide
-
-  # delete-cluster:
-  #   image: alpine:3.17.2
-  #   pull: true
-  #   environment:
-  #     DOCKER_HOST: tcp://docker:2375
-  #   commands:
-  #     - apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/community docker-cli kind
-  #     - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
-  #     - kind delete cluster --name chart-testing
-  #     - docker ps
-  #   when:
-  #     status:
-  #       - success
-  #       - failure
