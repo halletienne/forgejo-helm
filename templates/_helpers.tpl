@@ -47,6 +47,21 @@ Create image name and tag used by the deployment.
 {{- end -}}
 
 {{/*
+Create image name and tag used by the actions runner.
+*/}}
+{{- define "gitea.actions-image" -}}
+{{- $registry := .Values.gitea.actions.runner.image.registry | default (.Values.global.imageRegistry | default .Values.image.registry) -}}
+{{- $name := .Values.gitea.actions.runner.image.repository -}}
+{{- $tag := .Values.gitea.actions.runner.image.tag -}}
+{{- $rootless := ternary "-rootless" "" (or .Values.image.rootless .Values.gitea.actions.runner.image.rootless) -}}
+{{- if $registry -}}
+  {{- printf "%s/%s:%s%s" $registry $name $tag $rootless -}}
+{{- else -}}
+  {{- printf "%s:%s%s" $name $tag $rootless -}}
+{{- end -}}
+{{- end -}}
+
+{{/*
 Docker Image Registry Secret Names evaluating values as templates
 */}}
 {{- define "gitea.images.pullSecrets" -}}
@@ -88,6 +103,26 @@ Selector labels
 */}}
 {{- define "gitea.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "gitea.name" . }}
+app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end -}}
+
+{{/*
+Actions runner labels
+*/}}
+{{- define "gitea.actions.runner.labels" -}}
+helm.sh/chart: {{ include "gitea.chart" . }}
+app: actions-runner
+{{ include "gitea.actions.runner.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Values.gitea.actions.runner.image.tag | quote }}
+version: {{ .Values.gitea.actions.runner.image.tag | quote }}
+app.kubernetes.io/managed-by: {{ .Release.Service }}
+{{- end -}}
+
+{{/*
+Actions runner selector labels
+*/}}
+{{- define "gitea.actions.runner.selectorLabels" -}}
+app.kubernetes.io/name: actions-runner
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
@@ -199,6 +234,9 @@ https
   {{- if not (hasKey .Values.gitea.config "metrics") -}}
     {{- $_ := set .Values.gitea.config "metrics" dict -}}
   {{- end -}}
+  {{- if not (hasKey .Values.gitea.config "actions") -}}
+    {{- $_ := set .Values.gitea.config "actions" dict -}}
+  {{- end -}}
   {{- if not (hasKey .Values.gitea.config "database") -}}
     {{- $_ := set .Values.gitea.config "database" dict -}}
   {{- end -}}
@@ -225,6 +263,9 @@ https
   {{- end -}}
   {{- if not (hasKey .Values.gitea.config.metrics "ENABLED") -}}
     {{- $_ := set .Values.gitea.config.metrics "ENABLED" .Values.gitea.metrics.enabled -}}
+  {{- end -}}
+  {{- if not (hasKey .Values.gitea.config.actions "ENABLED") -}}
+    {{- $_ := set .Values.gitea.config.actions "ENABLED" .Values.gitea.actions.enabled -}}
   {{- end -}}
   {{- if .Values.memcached.enabled -}}
     {{- $_ := set .Values.gitea.config.cache "ENABLED" "true" -}}

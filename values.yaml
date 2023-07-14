@@ -299,6 +299,26 @@ gitea:
     password: r8sA8CPHD9!bt6d
     email: "gitea@local.domain"
 
+  ## @param gitea.actions.enabled Enable Forgejo Actions
+  ## @param gitea.actions.runner.enabled Enable automatic deployment of a runner
+  ## @param gitea.actions.runner.image.registry Image registry, e.g. gcr.io,docker.io
+  ## @param gitea.actions.runner.image.repository Image to start for this pod
+  ## @param gitea.actions.runner.image.tag Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions).
+  ## @param gitea.actions.runner.image.pullPolicy Overrides the pull policy set globally for actions runners
+  ## @param gitea.actions.runner.image.rootless Determines whether we use a rootless container or not
+  ## @param gitea.actions.runner.replicas Number of replicas to automatically deploy
+  actions:
+    enabled: false
+    runner:
+      enabled: false
+      image:
+        registry: "code.forgejo.org"
+        repository: forgejo/runner
+        tag: "2.3.0"
+        pullPolicy: Always
+        rootless: false
+      replicas: 1
+
   ## @param gitea.metrics.enabled Enable Forgejo metrics
   ## @param gitea.metrics.serviceMonitor.enabled Enable Forgejo metrics service monitor
   metrics:
