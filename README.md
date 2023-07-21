@@ -690,21 +690,29 @@ gitea:
 
 ### Gitea
 
-| Name                                   | Description                                                                                                     | Value                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `gitea.admin.username`                 | Username for the Forgejo admin user                                                                             | `gitea_admin`        |
-| `gitea.admin.existingSecret`           | Use an existing secret to store admin user credentials                                                          | `nil`                |
-| `gitea.admin.password`                 | Password for the Forgejo admin user                                                                             | `r8sA8CPHD9!bt6d`    |
-| `gitea.admin.email`                    | Email for the Forgejo admin user                                                                                | `gitea@local.domain` |
-| `gitea.metrics.enabled`                | Enable Forgejo metrics                                                                                          | `false`              |
-| `gitea.metrics.serviceMonitor.enabled` | Enable Forgejo metrics service monitor                                                                          | `false`              |
-| `gitea.ldap`                           | LDAP configuration                                                                                              | `[]`                 |
-| `gitea.oauth`                          | OAuth configuration                                                                                             | `[]`                 |
-| `gitea.config`                         | Configuration for the Forgejo server,ref: [config-cheat-sheet](https://docs.gitea.io/en-us/config-cheat-sheet/) | `{}`                 |
-| `gitea.additionalConfigSources`        | Additional configuration from secret or configmap                                                               | `[]`                 |
-| `gitea.additionalConfigFromEnvs`       | Additional configuration sources from environment variables                                                     | `[]`                 |
-| `gitea.podAnnotations`                 | Annotations for the Forgejo pod                                                                                 | `{}`                 |
-| `gitea.ssh.logLevel`                   | Configure OpenSSH's log level. Only available for root-based Forgejo image.                                     | `INFO`               |
+| Name                                    | Description                                                                                                     | Value                |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `gitea.admin.username`                  | Username for the Forgejo admin user                                                                             | `gitea_admin`        |
+| `gitea.admin.existingSecret`            | Use an existing secret to store admin user credentials                                                          | `nil`                |
+| `gitea.admin.password`                  | Password for the Forgejo admin user                                                                             | `r8sA8CPHD9!bt6d`    |
+| `gitea.admin.email`                     | Email for the Forgejo admin user                                                                                | `gitea@local.domain` |
+| `gitea.actions.enabled`                 | Enable Forgejo Actions                                                                                          | `false`              |
+| `gitea.actions.runner.enabled`          | Enable automatic deployment of a runner                                                                         | `false`              |
+| `gitea.actions.runner.image.registry`   | Image registry, e.g. gcr.io,docker.io                                                                           | `code.forgejo.org`   |
+| `gitea.actions.runner.image.repository` | Image to start for this pod                                                                                     | `forgejo/runner`     |
+| `gitea.actions.runner.image.tag`        | Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions).                      | `2.3.0`              |
+| `gitea.actions.runner.image.pullPolicy` | Overrides the pull policy set globally for actions runners                                                      | `Always`             |
+| `gitea.actions.runner.image.rootless`   | Determines whether we use a rootless container or not                                                           | `false`              |
+| `gitea.actions.runner.replicas`         | Number of replicas to automatically deploy                                                                      | `1`                  |
+| `gitea.metrics.enabled`                 | Enable Forgejo metrics                                                                                          | `false`              |
+| `gitea.metrics.serviceMonitor.enabled`  | Enable Forgejo metrics service monitor                                                                          | `false`              |
+| `gitea.ldap`                            | LDAP configuration                                                                                              | `[]`                 |
+| `gitea.oauth`                           | OAuth configuration                                                                                             | `[]`                 |
+| `gitea.config`                          | Configuration for the Forgejo server,ref: [config-cheat-sheet](https://docs.gitea.io/en-us/config-cheat-sheet/) | `{}`                 |
+| `gitea.additionalConfigSources`         | Additional configuration from secret or configmap                                                               | `[]`                 |
+| `gitea.additionalConfigFromEnvs`        | Additional configuration sources from environment variables                                                     | `[]`                 |
+| `gitea.podAnnotations`                  | Annotations for the Forgejo pod                                                                                 | `{}`                 |
+| `gitea.ssh.logLevel`                    | Configure OpenSSH's log level. Only available for root-based Forgejo image.                                     | `INFO`               |
 
 ### LivenessProbe
 
