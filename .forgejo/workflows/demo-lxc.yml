@@ -1,0 +1,10 @@
+on: [pull_request]
+jobs:
+  demo:
+    runs-on: k8s
+    steps:
+      - run: |
+          set -x
+          apt-get update -qq
+          apt-get -q install -qq docker.io
+          docker info
