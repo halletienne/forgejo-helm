@@ -59,4 +59,5 @@ pipeline:
     image: quay.io/helmpack/chart-testing:v3.10.1
     pull: true
     commands:
+      - git fetch --no-tags --filter=blob:0 origin
       - ct lint --config tools/ct.yml --chart-dirs ./
