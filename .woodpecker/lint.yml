@@ -9,7 +9,7 @@ when:
     - main
     - release/**
 
-pipeline:
+steps:
   deps:
     image: alpine:3.18.5
     pull: true

@@ -4,11 +4,10 @@ depends_on:
   - lint
 
 when:
-  event:
-    - tag
-  tag: v*
+  event: tag
+  ref: refs/tags/v*
 
-pipeline:
+steps:
   generate-chart:
     image: alpine:3.18.5
     pull: true
