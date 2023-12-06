@@ -59,4 +59,4 @@ pipeline:
     image: quay.io/helmpack/chart-testing:v3.10.1
     pull: true
     commands:
-      - ct lint --config tools/ct.yaml --chart-dirs ./
+      - ct lint --config tools/ct.yml --chart-dirs ./

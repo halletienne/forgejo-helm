@@ -44,4 +44,4 @@ pipeline:
     commands:
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kubectl get no -o wide
-      - ct install --config tools/ct.yaml --chart-dirs ./
+      - ct install --config tools/ct.yml --chart-dirs ./
