@@ -60,4 +60,4 @@ pipeline:
     pull: true
     commands:
       - git fetch --no-tags --filter=blob:none origin
-      - ct lint --config tools/ct.yml --chart-dirs ./
+      - ct lint --config tools/ct.yml --charts .

@@ -2,3 +2,5 @@
 check-version-increment: false
 debug: true
 target-branch: main
+lint-conf: .yamllint
+validate-maintainers: false # does not work with gitea
