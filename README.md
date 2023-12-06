@@ -1,26 +1,90 @@
-# Forgejo Helm Chart
+# Forgejo Helm Chart <!-- omit from toc -->
 
-[Forgejo](https://forgejo.org/) is a community managed lightweight code hosting
-solution written in Go. It is published under the MIT license.
+[![status-badge](https://ci.dachary.org/api/badges/forgejo-contrib/forgejo-helm/status.svg)](https://ci.dachary.org/forgejo-contrib/forgejo-helm)
+
+- [Introduction](#introduction)
+- [Update and versioning policy](#update-and-versioning-policy)
+- [Dependencies](#dependencies)
+- [Installing](#installing)
+- [High Availability](#high-availability)
+- [Configuration](#configuration)
+  - [Default Configuration](#default-configuration)
+    - [Database defaults](#database-defaults)
+    - [Server defaults](#server-defaults)
+    - [Metrics defaults](#metrics-defaults)
+    - [Rootless Defaults](#rootless-defaults)
+  - [Single-Pod Configurations](#single-pod-configurations)
+  - [Additional _app.ini_ settings](#additional-appini-settings)
+    - [User defined environment variables in app.ini](#user-defined-environment-variables-in-appini)
+  - [External Database](#external-database)
+  - [Ports and external url](#ports-and-external-url)
+  - [ClusterIP](#clusterip)
+  - [SSH and Ingress](#ssh-and-ingress)
+  - [SSH on crio based kubernetes cluster](#ssh-on-crio-based-kubernetes-cluster)
+  - [Cache](#cache)
+  - [Persistence](#persistence)
+  - [Admin User](#admin-user)
+  - [LDAP Settings](#ldap-settings)
+  - [OAuth2 Settings](#oauth2-settings)
+- [Configure commit signing](#configure-commit-signing)
+- [Metrics and profiling](#metrics-and-profiling)
+- [Pod annotations](#pod-annotations)
+- [Themes](#themes)
+- [Renovate](#renovate)
+- [Parameters](#parameters)
+  - [Global](#global)
+  - [strategy](#strategy)
+  - [Image](#image)
+  - [Security](#security)
+  - [Service](#service)
+  - [Ingress](#ingress)
+  - [deployment](#deployment)
+  - [ServiceAccount](#serviceaccount)
+  - [Persistence](#persistence-1)
+  - [Init](#init)
+  - [Signing](#signing)
+  - [Gitea](#gitea)
+  - [LivenessProbe](#livenessprobe)
+  - [ReadinessProbe](#readinessprobe)
+  - [StartupProbe](#startupprobe)
+  - [redis-cluster](#redis-cluster)
+  - [PostgreSQL-ha](#postgresql-ha)
+  - [PostgreSQL](#postgresql)
+  - [Advanced](#advanced)
+- [Contributing](#contributing)
+- [Upgrading](#upgrading)
+
+[Forgejo](https://forgejo.org/) is a community managed lightweight code hosting solution written in Go.
+It is published under the MIT license.
 
 ## Introduction
 
 This helm chart is based on official [Gitea helm chart](https://gitea.com/gitea/helm-chart).
-Additionally, this chart provides LDAP and admin user configuration with values,
-as well as being deployed as a statefulset to retain stored repositories.
+Yet it takes a completely different approach in providing a database and cache with dependencies.
+Additionally, this chart allows to provide LDAP and admin user configuration with values.
+
+## Update and versioning policy
+
+The Forgejo helm chart versioning does not follow Forgejo's versioning.
+The latest chart version can be looked up in <https://codeberg.org/forgejo-contrib/-/packages/container/forgejo/0.8.0> or in the [repository releases](https://codeberg.org/forgejo-contrib/forgejo-helm/releases).
+
+The chart aims to follow Forgejo's releases closely.
+There might be times when the chart is behind the latest Forgejo release.
+This might be caused by different reasons, most often due to time constraints of the maintainers (remember, all work here is done voluntarily in the spare time of people).
+If you're eager to use the latest Forgejo version earlier than this chart catches up, then change the tag in `values.yaml` to the latest Forgejo version.
+This is due to Forgejo not strictly following [semantic versioning](https://semver.org/#summary) as breaking changes do not increase the major version.
+I.e., "minor" version bumps are considered "major".
+Yet most often no issues will be encountered and the chart maintainers aim to communicate early/upfront if this would be the case.
 
 ## Dependencies
 
-Forgejo can be run with an external database and cache. This chart provides those
-dependencies, which can be enabled, or disabled via
-configuration.
+Forgejo can be run with an external database and cache.
+This chart provides those dependencies, which can be enabled, or disabled via configuration.
 
 Dependencies:
 
-- PostgreSQL ([configuration](#postgresql))
-- Memcached ([configuration](#memcached))
-- MySQL ([configuration](#mysql))
-- MariaDB ([configuration](#mariadb))
+- PostgreSQL HA ([configuration](#postgresql))
+- Redis Cluster ([configuration](#cache))
 
 ## Installing
 
@@ -34,21 +98,20 @@ In case you want to supply values, you can reference a `values.yaml` file:
 helm install forgejo -f values.yaml oci://codeberg.org/forgejo-contrib/forgejo
 ```
 
-When upgrading, please refer to the [Upgrading](#upgrading) section at the bottom
-of this document for major and breaking changes.
+When upgrading, please refer to the [Upgrading](#upgrading) section at the bottom of this document for major and breaking changes.
 
-## Prerequisites
+## High Availability
 
-- Kubernetes 1.12+
-- Helm 3.0+
-- PV provisioner for persistent data support
+This chart supports running Forgejo and it's dependencies in HA mode.
+Care must be taken for production use as not all implementation details of Forgejo core are officially HA-ready yet.
 
-## Examples
+Deploying a HA-ready Forgejo instance requires some effort including using HA-ready dependencies.
+See the [HA Setup](docs/ha-setup.md) document for more details.
 
-### Forgejo Configuration
+## Configuration
 
-Forgejo offers lots of configuration options. This is fully described in the
-[Gitea Cheat Sheet](https://docs.gitea.io/en-us/config-cheat-sheet/).
+Forgejo offers lots of configuration options.
+This is fully described in the [Gitea Cheat Sheet](https://docs.gitea.com/administration/config-cheat-sheet).
 
 ```yaml
 gitea:
@@ -62,18 +125,17 @@ gitea:
 
 ### Default Configuration
 
-This chart will set a few defaults in the Forgejo configuration based on the
-service and ingress settings. All defaults can be overwritten in `gitea.config`.
+This chart will set a few defaults in the Forgejo configuration based on the service and ingress settings.
+All defaults can be overwritten in `gitea.config`.
 
-INSTALL_LOCK is always set to true, since we want to configure Forgejo with this
-helm chart and everything is taken care of.
+INSTALL_LOCK is always set to true, since we want to configure Forgejo with this helm chart and everything is taken care of.
 
-_All default settings are made directly in the generated app.ini, not in the Values._
+_All default settings are made directly in the generated `app.ini`, not in the Values._
 
 #### Database defaults
 
-If a builtIn database is enabled the database configuration is set
-automatically. For example, PostgreSQL builtIn will appear in the app.ini as:
+If a builtIn database is enabled the database configuration is set automatically.
+For example, PostgreSQL builtIn will appear in the `app.ini` as:
 
 ```ini
 [database]
@@ -84,23 +146,11 @@ PASSWD = gitea
 USER = gitea
 ```
 
-#### Memcached defaults
-
-Memcached is handled the exact same way as database builtIn. Once Memcached
-builtIn is enabled, this chart will generate the following part in the `app.ini`:
-
-```ini
-[cache]
-ADAPTER = memcache
-ENABLED = true
-HOST = RELEASE-NAME-memcached.default.svc.cluster.local:11211
-```
-
 #### Server defaults
 
-The server defaults are a bit more complex. If ingress is `enabled`, the
-`ROOT_URL`, `DOMAIN` and `SSH_DOMAIN` will be set accordingly. `HTTP_PORT`
-always defaults to `3000` as well as `SSH_PORT` to `22`.
+The server defaults are a bit more complex.
+If ingress is `enabled`, the `ROOT_URL`, `DOMAIN` and `SSH_DOMAIN` will be set accordingly.
+`HTTP_PORT` always defaults to `3000` as well as `SSH_PORT` to `22`.
 
 ```ini
 [server]
@@ -124,19 +174,108 @@ The Prometheus `/metrics` endpoint is disabled by default.
 ENABLED = false
 ```
 
+#### Rootless Defaults
+
+If `.Values.image.rootless: true`, then the following will occur. In case you use `.Values.image.fullOverride`, check that this works in your image:
+
+- `$HOME` becomes `/data/gitea/git`
+
+  [see deployment.yaml](./templates/gitea/deployment.yaml) template inside (init-)container "env" declarations
+
+- `START_SSH_SERVER: true` (Unless explicity overwritten by `gitea.config.server.START_SSH_SERVER`)
+
+  [see \_helpers.tpl](./templates/_helpers.tpl) in `gitea.inline_configuration.defaults.server` definition
+
+- `SSH_LISTEN_PORT: 2222` (Unless explicity overwritten by `gitea.config.server.SSH_LISTEN_PORT`)
+
+  [see \_helpers.tpl](./templates/_helpers.tpl) in `gitea.inline_configuration.defaults.server` definition
+
+- `SSH_LOG_LEVEL` environment variable is not injected into the container
+
+  [see deployment.yaml](./templates/gitea/deployment.yaml) template inside container "env" declarations
+
+### Single-Pod Configurations
+
+If HA is not needed/desired, the following configurations can be used to deploy a single-pod Forgejo instance.
+
+1. For a production-ready single-pod Forgejo instance without external dependencies (using the chart dependency `postgresql`):
+
+   <details>
+
+   <summary>values.yml</summary>
+
+   ```yaml
+   redis-cluster:
+     enabled: false
+   postgresql:
+     enabled: true
+   postgresql-ha:
+     enabled: false
+
+   persistence:
+     enabled: true
+
+   gitea:
+     config:
+       database:
+         DB_TYPE: postgres
+       session:
+         PROVIDER: db
+       cache:
+         ADAPTER: memory
+       queue:
+         TYPE: level
+       indexer:
+         ISSUE_INDEXER_TYPE: bleve
+         REPO_INDEXER_ENABLED: true
+   ```
+
+   </details>
+
+2. For a minimal DEV installation (using the built-in sqlite DB instead of Postgres):
+
+   This will result in a single-pod Forgejo instance _without any dependencies and persistence_.
+   **Do not use this configuration for production use**.
+
+   <details>
+
+   <summary>values.yml</summary>
+
+   ```yaml
+   redis-cluster:
+     enabled: false
+   postgresql:
+     enabled: false
+   postgresql-ha:
+     enabled: false
+
+   persistence:
+     enabled: false
+
+   gitea:
+     config:
+       database:
+         DB_TYPE: sqlite3
+       session:
+         PROVIDER: memory
+       cache:
+         ADAPTER: memory
+       queue:
+         TYPE: level
+   ```
+
+   </details>
+
 ### Additional _app.ini_ settings
 
-> **The [generic](https://docs.gitea.io/en-us/config-cheat-sheet/#overall-default)
+> **The [generic](https://docs.gitea.com/administration/config-cheat-sheet#overall-default)
 > section cannot be defined that way.**
 
-Some settings inside _app.ini_ (like passwords or whole authentication configurations)
-must be considered sensitive and therefore should not be passed via plain text
-inside the _values.yaml_ file. In times of _GitOps_ the values.yaml could be stored
-in a Git repository where sensitive data should never be accessible.
+Some settings inside _app.ini_ (like passwords or whole authentication configurations) must be considered sensitive and therefore should not be passed via plain text inside the _values.yaml_ file.
+In times of _GitOps_ the values.yaml could be stored in a Git repository where sensitive data should never be accessible.
 
 The Helm Chart supports this approach and let the user define custom sources like
-Kubernetes Secrets to be loaded as environment variables during _app.ini_ creation
-or update.
+Kubernetes Secrets to be loaded as environment variables during _app.ini_ creation or update.
 
 ```yaml
 gitea:
@@ -147,10 +286,8 @@ gitea:
         name: gitea-app-ini-plaintext
 ```
 
-This would mount the two additional volumes (`oauth` and `some-additionals`)
-from different sources to the init containerwhere the _app.ini_ gets updated.
-All files mounted that way will be read and converted to environment variables
-and then added to the _app.ini_ using [environment-to-ini](https://github.com/go-gitea/gitea/tree/main/contrib/environment-to-ini).
+This would mount the two additional volumes (`oauth` and `some-additionals`) from different sources to the init container where the _app.ini_ gets updated.
+All files mounted that way will be read and converted to environment variables and then added to the _app.ini_ using [environment-to-ini](https://github.com/go-gitea/gitea/tree/main/contrib/environment-to-ini).
 
 The key of such additional source represents the section inside the _app.ini_.
 The value for each key can be multiline ini-like definitions.
@@ -187,26 +324,22 @@ stringData:
 
 #### User defined environment variables in app.ini
 
-Users are able to define their own environment variables,
-which are loaded into the containers. We also support to
-directly interact with the generated _app.ini_.
+Users are able to define their own environment variables, which are loaded into the containers.
+We also support to directly interact with the generated _app.ini_.
 
-To inject self defined variables into the _app.ini_ a
-certain format needs to be honored. This is
-described in detail on the [env-to-ini](https://github.com/go-gitea/gitea/tree/main/contrib/environment-to-ini)
-page.
+To inject self defined variables into the _app.ini_ a certain format needs to be honored.
+This is described in detail on the [env-to-ini](https://github.com/go-gitea/gitea/tree/main/contrib/environment-to-ini) page.
 
-Note that the Prefix on this helm chart is `ENV_TO_INI`.
+Environment variables need to be prefixed with `FORGEJO`.
 
-For example a database setting needs to have the following
-format:
+For example a database setting needs to have the following format:
 
 ```yaml
 gitea:
   additionalConfigFromEnvs:
-    - name: ENV_TO_INI__DATABASE__HOST
+    - name: FORGEJO__DATABASE__HOST
       value: my.own.host
-    - name: ENV_TO_INI__DATABASE__PASSWD
+    - name: FORGEJO__DATABASE__PASSWD
       valueFrom:
         secretKeyRef:
           name: postgres-secret
@@ -215,20 +348,24 @@ gitea:
 
 Priority (highest to lowest) for defining app.ini variables:
 
-1. Environment variables prefixed with `ENV_TO_INI`
-2. Additional config sources
-3. Values defined in `gitea.config`
+1. Environment variables prefixed with `FORGEJO`
+
+1. Additional config sources
+1. Values defined in `gitea.config`
 
 ### External Database
 
-An external Database can be used instead of builtIn PostgreSQL or MySQL.
+Any external database listed in [https://docs.gitea.com/installation/database-prep](https://docs.gitea.com/installation/database-prep) can be used instead of the built-in PostgreSQL.
+In fact, it is **highly recommended** to use an external database to ensure a stable Forgejo installation longterm.
+
+If an external database is used, no matter which type, make sure to set `postgresql.enabled` to `false` to disable the use of the built-in PostgreSQL.
 
 ```yaml
 gitea:
   config:
     database:
       DB_TYPE: mysql
-      HOST: 127.0.0.1:3306
+      HOST: <mysql HOST>
       NAME: gitea
       USER: root
       PASSWD: gitea
@@ -240,7 +377,8 @@ postgresql:
 
 ### Ports and external url
 
-By default port `3000` is used for web traffic and `22` for ssh. Those can be changed:
+By default port `3000` is used for web traffic and `22` for ssh.
+Those can be changed:
 
 ```yaml
 service:
@@ -250,15 +388,14 @@ service:
     port: 22
 ```
 
-This helm chart automatically configures the clone urls to use the correct
-ports. You can change these ports by hand using the `gitea.config` dict. However
-you should know what you're doing.
+This helm chart automatically configures the clone urls to use the correct ports.
+You can change these ports by hand using the `gitea.config` dict.
+However you should know what you're doing.
 
 ### ClusterIP
 
-By default the clusterIP will be set to None, which is the default for headless
-services. However if you want to omit the clusterIP field in the service, use
-the following values:
+By default the `clusterIP` will be set to `None`, which is the default for headless services.
+However if you want to omit the clusterIP field in the service, use the following values:
 
 ```yaml
 service:
@@ -274,9 +411,8 @@ service:
 
 ### SSH and Ingress
 
-If you're using ingress and want to use SSH, keep in mind, that ingress is not
-able to forward SSH Ports. You will need a LoadBalancer like `metallb` and a
-setting in your ssh service annotations.
+If you're using ingress and want to use SSH, keep in mind, that ingress is not able to forward SSH Ports.
+You will need a LoadBalancer like `metallb` and a setting in your ssh service annotations.
 
 ```yaml
 service:
@@ -287,8 +423,8 @@ service:
 
 ### SSH on crio based kubernetes cluster
 
-If you use crio as container runtime it is not possible to read from a remote
-repository. You should get an error message like this:
+If you use `crio` as container runtime it is not possible to read from a remote repository.
+You should get an error message like this:
 
 ```bash
 $ git clone git@k8s-demo.internal:admin/test.git
@@ -305,37 +441,25 @@ More about this issue [here](https://gitea.com/gitea/helm-chart/issues/161).
 
 ### Cache
 
-This helm chart can use a built in cache. The default is Memcached from bitnami.
+The cache handling is done via `redis-cluster` (via the `bitnami` chart) by default.
+This deployment is HA-ready but can also be used for single-pod deployments.
+By default, 6 replicas are deployed for a working `redis-cluster` deployment.
+Many cloud providers offer a managed redis service, which can be used instead of the built-in `redis-cluster`.
 
 ```yaml
-memcached:
+redis-cluster:
   enabled: true
-```
-
-If the built in cache should not be used simply configure the cache in
-`gitea.config`.
-
-```yaml
-gitea:
-  config:
-    cache:
-      ENABLED: true
-      ADAPTER: memory
-      INTERVAL: 60
-      HOST: 127.0.0.1:9090
 ```
 
 ### Persistence
 
-Forgejo will be deployed as a statefulset. By simply enabling the persistence and
-setting the storage class according to your cluster everything else will be
-taken care of. The following example will create a PVC as a part of the
-statefulset. This PVC will not be deleted even if you uninstall the chart.
+Forgejo will be deployed as a deployment.
+By simply enabling the persistence and setting the storage class according to your cluster everything else will be taken care of.
+The following example will create a PVC as a part of the deployment.
 
-Please note, that an empty storageClass in the persistence will result in
-kubernetes using your default storage class.
+Please note, that an empty `storageClass` in the persistence will result in kubernetes using your default storage class.
 
-If you want to use your own storageClass define it as followed:
+If you want to use your own storage class define it as follows:
 
 ```yaml
 persistence:
@@ -343,47 +467,33 @@ persistence:
   storageClass: myOwnStorageClass
 ```
 
-When using PostgreSQL as dependency, this will also be deployed as a statefulset
-by default.
-
 If you want to manage your own PVC you can simply pass the PVC name to the chart.
 
 ```yaml
 persistence:
   enabled: true
-  existingClaim: MyAwesomeGiteaClaim
+  claimName: MyAwesomeGiteaClaim
 ```
 
-In case that peristence has been disabled it will simply use an empty dir volume.
+In case that persistence has been disabled it will simply use an empty dir volume.
 
 PostgreSQL handles the persistence in the exact same way.
 You can interact with the postgres settings as displayed in the following example:
 
 ```yaml
 postgresql:
-  primary:
-    persistence:
-      enabled: true
-      existingClaim: MyAwesomeGiteaPostgresClaim
-```
-
-MySQL also handles persistence the same, even though it is not deployed as a statefulset.
-You can interact with the postgres settings as displayed in the following example:
-
-```yaml
-mysql:
-  primary:
-    persistence:
-      enabled: true
-      existingClaim: MyAwesomeGiteaMysqlClaim
+  persistence:
+    enabled: true
+    claimName: MyAwesomeGiteaPostgresClaim
 ```
 
 ### Admin User
 
-This chart enables you to create a default admin user. It is also possible to
-update the password for this user by upgrading or redeloying the chart. It is
-not possible to delete an admin user after it has been created. This has to be
-done in the ui. You cannot use `admin` as username.
+This chart enables you to create a default admin user.
+It is also possible to update the password for this user by upgrading or redeploying the chart.
+It is not possible to delete an admin user after it has been created.
+This has to be done in the ui.
+You cannot use `admin` as username.
 
 ```yaml
 gitea:
@@ -415,7 +525,7 @@ gitea:
 ### LDAP Settings
 
 Like the admin user the LDAP settings can be updated.
-All LDAP values from <https://docs.gitea.io/en-us/command-line/#admin> are available.
+All LDAP values from <https://docs.gitea.com/administration/command-line#admin> are available.
 
 Multiple LDAP sources can be configured with additional LDAP list items.
 
@@ -436,7 +546,7 @@ gitea:
       publicSSHKeyAttribute: publicSSHKey
 ```
 
-You can also use an existing secret to set the bindDn and bindPassword:
+You can also use an existing secret to set the `bindDn` and `bindPassword`:
 
 ```yaml
 apiVersion: v1
@@ -455,9 +565,9 @@ gitea:
     - existingSecret: gitea-ldap-secret
 ```
 
-⚠️ Some options are just flags and therefore don't have any values. If they
-are defined in `gitea.ldap` configuration, they will be passed to the Gitea CLI
-without any value. Affected options:
+⚠️ Some options are just flags and therefore don't have any values.
+If they are defined in `gitea.ldap` configuration, they will be passed to the Forgejo CLI without any value.
+Affected options:
 
 - notActive
 - skipTlsVerify
@@ -467,9 +577,9 @@ without any value. Affected options:
 
 ### OAuth2 Settings
 
-Like the admin user, OAuth2 settings can be updated and disabled but not
-deleted. Deleting OAuth2 settings has to be done in the ui. All OAuth2 values,
-which are documented [here](https://docs.gitea.io/en-us/command-line/#admin), are
+Like the admin user, OAuth2 settings can be updated and disabled but not deleted.
+Deleting OAuth2 settings has to be done in the ui.
+All OAuth2 values, which are documented [here](https://docs.gitea.com/administration/command-line#admin), are
 available.
 
 Multiple OAuth2 sources can be configured with additional OAuth list items.
@@ -511,15 +621,12 @@ gitea:
 
 ## Configure commit signing
 
-When using the rootless image the gpg key folder is not persistent by
-default. If you consider using signed commits for internal Gitea activities
-(e.g. initial commit), you'd need to provide a signing key. Prior to
-[PR186](https://gitea.com/gitea/helm-chart/pulls/186), imported keys had to be
-re-imported once the container got replaced by another.
+When using the rootless image the gpg key folder is not persistent by default.
+If you consider using signed commits for internal Forgejo activities (e.g. initial commit), you'd need to provide a signing key.
+Prior to [PR186](https://gitea.com/gitea/helm-chart/pulls/186), imported keys had to be re-imported once the container got replaced by another.
 
-The mentioned PR introduced a new configuration object `signing` allowing you to
-configure prerequisites for commit signing. By default this section is disabled
-to maintain backwards compatibility.
+The mentioned PR introduced a new configuration object `signing` allowing you to configure prerequisites for commit signing.
+By default this section is disabled to maintain backwards compatibility.
 
 ```yaml
 signing:
@@ -527,9 +634,8 @@ signing:
   gpgHome: /data/git/.gnupg
 ```
 
-Regardless of the used container image the `signing` object allows to specify a
-private gpg key. Either using the `signing.privateKey` to define the key inline,
-or refer to an existing secret containing the key data by using `signing.existingKey`.
+Regardless of the used container image the `signing` object allows to specify a private gpg key.
+Either using the `signing.privateKey` to define the key inline, or refer to an existing secret containing the key data by using `signing.existingSecret`.
 
 ```yaml
 apiVersion: v1
@@ -549,19 +655,15 @@ signing:
   existingSecret: custom-gitea-gpg-key
 ```
 
-To use the gpg key, Gitea needs to be configured accordingly. A detailed description
-can be found in the [official Gitea documentation](https://docs.gitea.io/en-us/signing/#general-configuration).
+To use the gpg key, Forgejo needs to be configured accordingly.
+A detailed description can be found in the [official Gitea documentation](https://docs.gitea.com/administration/signing#general-configuration).
 
-### Metrics and profiling
+## Metrics and profiling
 
-A Prometheus `/metrics` endpoint on the `HTTP_PORT` and `pprof` profiling
-endpoints on port 6060 can be enabled under `gitea`. Beware that the metrics
-endpoint is exposed via the ingress, manage access using ingress annotations for
-example.
+A Prometheus `/metrics` endpoint on the `HTTP_PORT` and `pprof` profiling endpoints on port 6060 can be enabled under `gitea`.
+Beware that the metrics endpoint is exposed via the ingress, manage access using ingress annotations for example.
 
-To deploy the `ServiceMonitor`, you first need to ensure that you have deployed
-`prometheus-operator` and its
-[CRDs](https://github.com/prometheus-operator/prometheus-operator#customresourcedefinitions).
+To deploy the `ServiceMonitor`, you first need to ensure that you have deployed `prometheus-operator` and its [CRDs](https://github.com/prometheus-operator/prometheus-operator#customresourcedefinitions).
 
 ```yaml
 gitea:
@@ -575,7 +677,7 @@ gitea:
       ENABLE_PPROF: true
 ```
 
-### Pod Annotations
+## Pod annotations
 
 Annotations can be added to the Forgejo pod.
 
@@ -584,29 +686,137 @@ gitea:
   podAnnotations: {}
 ```
 
+## Themes
+
+Custom themes can be added via k8s secrets and referencing them in `values.yaml`.
+
+The [http provider](https://registry.terraform.io/providers/hashicorp/http/latest/docs/data-sources/http) is useful here.
+
+```yaml
+extraVolumes:
+  - name: gitea-themes
+    secret:
+      secretName: gitea-themes
+
+extraVolumeMounts:
+  - name: gitea-themes
+    readOnly: true
+    mountPath: '/data/gitea/public/assets/css'
+```
+
+The secret can be created via `terraform`:
+
+```hcl
+resource "kubernetes_secret" "gitea-themes" {
+  metadata {
+    name      = "gitea-themes"
+    namespace = "gitea"
+  }
+
+  data = {
+    "my-theme.css"      = data.http.gitea-theme-light.body
+    "my-theme-dark.css" = data.http.gitea-theme-dark.body
+    "my-theme-auto.css" = data.http.gitea-theme-auto.body
+  }
+
+  type = "Opaque"
+}
+
+
+data "http" "gitea-theme-light" {
+  url = "<raw theme url>"
+
+  request_headers = {
+    Accept = "application/json"
+  }
+}
+
+data "http" "gitea-theme-dark" {
+  url = "<raw theme url>"
+
+  request_headers = {
+    Accept = "application/json"
+  }
+}
+
+data "http" "gitea-theme-auto" {
+  url = "<raw theme url>"
+
+  request_headers = {
+    Accept = "application/json"
+  }
+}
+```
+
+or natively via `kubectl`:
+
+```bash
+kubectl create secret generic gitea-themes --from-file={{FULL-PATH-TO-CSS}} --namespace gitea
+```
+
+## Renovate
+
+To be able to use a digest value which is automatically updated by `Renovate` a [customManager](https://docs.renovatebot.com/modules/manager/regex/) is required.
+Here's an examplary `values.yml` definition which makes use of a digest:
+
+```yaml
+image:
+  registry: codeberg.org
+  repository: forgejo/forgejo
+  tag: 1.20.2-0
+  digest: sha256:f597c14a403c2fdee9a62dae8bae29d6442f7b2cc85872cc9bb535a24cb1630e
+```
+
+By default Renovate adds digest after the `tag`.
+To comply with the Forgejo helm chart definition of the digest parameter, a "customManagers" definition is required:
+
+```json
+"customManagers": [
+  {
+    "customType": "regex",
+    "description": "Apply an explicit gitea digest field match",
+    "fileMatch": ["values\\.ya?ml"],
+    "matchStrings": ["(?<depName>forgejo\\/forgejo)\\n(?<indentation>\\s+)tag: (?<currentValue>[^@].*?)\\n\\s+digest: (?<currentDigest>sha256:[a-f0-9]+)"],
+    "datasourceTemplate": "docker",
+    "packageNameTemplate": "codeberg.org/{{depName}}",
+    "autoReplaceStringTemplate": "{{depName}}\n{{indentation}}tag: {{newValue}}\n{{indentation}}digest: {{#if newDigest}}{{{newDigest}}}{{else}}{{{currentDigest}}}{{/if}}"
+  }
+]
+```
+
 ## Parameters
 
 ### Global
 
-| Name                      | Description                                                               | Value           |
-| ------------------------- | ------------------------------------------------------------------------- | --------------- |
-| `global.imageRegistry`    | global image registry override                                            | `""`            |
-| `global.imagePullSecrets` | global image pull secrets override; can be extended by `imagePullSecrets` | `[]`            |
-| `global.storageClass`     | global storage class override                                             | `""`            |
-| `global.hostAliases`      | global hostAliases which will be added to the pod's hosts files           | `[]`            |
-| `replicaCount`            | number of replicas for the statefulset                                    | `1`             |
-| `clusterDomain`           | cluster domain                                                            | `cluster.local` |
+| Name                      | Description                                                               | Value |
+| ------------------------- | ------------------------------------------------------------------------- | ----- |
+| `global.imageRegistry`    | global image registry override                                            | `""`  |
+| `global.imagePullSecrets` | global image pull secrets override; can be extended by `imagePullSecrets` | `[]`  |
+| `global.storageClass`     | global storage class override                                             | `""`  |
+| `global.hostAliases`      | global hostAliases which will be added to the pod's hosts files           | `[]`  |
+| `replicaCount`            | number of replicas for the deployment                                     | `1`   |
+
+### strategy
+
+| Name                                    | Description    | Value           |
+| --------------------------------------- | -------------- | --------------- |
+| `strategy.type`                         | strategy type  | `RollingUpdate` |
+| `strategy.rollingUpdate.maxSurge`       | maxSurge       | `100%`          |
+| `strategy.rollingUpdate.maxUnavailable` | maxUnavailable | `0`             |
+| `clusterDomain`                         | cluster domain | `cluster.local` |
 
 ### Image
 
-| Name               | Description                                                                                                                         | Value             |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| `image.registry`   | image registry, e.g. gcr.io,docker.io                                                                                               | `codeberg.org`    |
-| `image.repository` | Image to start for this pod                                                                                                         | `forgejo/forgejo` |
-| `image.tag`        | Visit: [Image tag](https://codeberg.org/forgejo/-/packages/container/forgejo/versions). Defaults to `appVersion` within Chart.yaml. | `""`              |
-| `image.pullPolicy` | Image pull policy                                                                                                                   | `Always`          |
-| `image.rootless`   | Wether or not to pull the rootless version of Forgejo, only works on Forgejo 1.14.x or higher                                       | `false`           |
-| `imagePullSecrets` | Secret to use for pulling the image                                                                                                 | `[]`              |
+| Name                 | Description                                                                                                                                                      | Value             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `image.registry`     | image registry, e.g. gcr.io,docker.io                                                                                                                            | `codeberg.org`    |
+| `image.repository`   | Image to start for this pod                                                                                                                                      | `forgejo/forgejo` |
+| `image.tag`          | Visit: [Image tag](https://codeberg.org/forgejo/-/packages/container/forgejo/versions). Defaults to `appVersion` within Chart.yaml.                              | `""`              |
+| `image.digest`       | Image digest. Allows to pin the given image tag. Useful for having control over mutable tags like `latest`                                                       | `""`              |
+| `image.pullPolicy`   | Image pull policy                                                                                                                                                | `IfNotPresent`    |
+| `image.rootless`     | Wether or not to pull the rootless version of Forgejo                                                                                                            | `true`            |
+| `image.fullOverride` | Completely overrides the image registry, path/image, tag and digest. **Adjust `image.rootless` accordingly and review [Rootless defaults](#rootless-defaults).** | `""`              |
+| `imagePullSecrets`   | Secret to use for pulling the image                                                                                                                              | `[]`              |
 
 ### Security
 
@@ -615,6 +825,7 @@ gitea:
 | `podSecurityContext.fsGroup` | Set the shared file system group for all containers in the pod. | `1000` |
 | `containerSecurityContext`   | Security context                                                | `{}`   |
 | `securityContext`            | Run init and Forgejo containers as a specific securityContext   | `{}`   |
+| `podDisruptionBudget`        | Pod disruption budget                                           | `{}`   |
 
 ### Service
 
@@ -622,7 +833,7 @@ gitea:
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | `service.http.type`                     | Kubernetes service type for web traffic                                                                                                                                                              | `ClusterIP` |
 | `service.http.port`                     | Port number for web traffic                                                                                                                                                                          | `3000`      |
-| `service.http.clusterIP`                | ClusterIP setting for http autosetup for statefulset is None                                                                                                                                         | `None`      |
+| `service.http.clusterIP`                | ClusterIP setting for http autosetup for deployment is None                                                                                                                                          | `None`      |
 | `service.http.loadBalancerIP`           | LoadBalancer IP setting                                                                                                                                                                              | `nil`       |
 | `service.http.nodePort`                 | NodePort for http service                                                                                                                                                                            | `nil`       |
 | `service.http.externalTrafficPolicy`    | If `service.http.type` is `NodePort` or `LoadBalancer`, set this to `Local` to enable source IP preservation                                                                                         | `nil`       |
@@ -633,7 +844,7 @@ gitea:
 | `service.http.annotations`              | HTTP service annotations                                                                                                                                                                             | `{}`        |
 | `service.ssh.type`                      | Kubernetes service type for ssh traffic                                                                                                                                                              | `ClusterIP` |
 | `service.ssh.port`                      | Port number for ssh traffic                                                                                                                                                                          | `22`        |
-| `service.ssh.clusterIP`                 | ClusterIP setting for ssh autosetup for statefulset is None                                                                                                                                          | `None`      |
+| `service.ssh.clusterIP`                 | ClusterIP setting for ssh autosetup for deployment is None                                                                                                                                           | `None`      |
 | `service.ssh.loadBalancerIP`            | LoadBalancer IP setting                                                                                                                                                                              | `nil`       |
 | `service.ssh.nodePort`                  | NodePort for ssh service                                                                                                                                                                             | `nil`       |
 | `service.ssh.externalTrafficPolicy`     | If `service.ssh.type` is `NodePort` or `LoadBalancer`, set this to `Local` to enable source IP preservation                                                                                          | `nil`       |
@@ -657,43 +868,62 @@ gitea:
 | `ingress.tls`                        | Ingress tls settings                                                        | `[]`              |
 | `ingress.apiVersion`                 | Specify APIVersion of ingress object. Mostly would only be used for argocd. |                   |
 
-### StatefulSet
+### deployment
 
-| Name                                        | Description                                            | Value |
-| ------------------------------------------- | ------------------------------------------------------ | ----- |
-| `resources`                                 | Kubernetes resources                                   | `{}`  |
-| `schedulerName`                             | Use an alternate scheduler, e.g. "stork"               | `""`  |
-| `nodeSelector`                              | NodeSelector for the statefulset                       | `{}`  |
-| `tolerations`                               | Tolerations for the statefulset                        | `[]`  |
-| `affinity`                                  | Affinity for the statefulset                           | `{}`  |
-| `dnsConfig`                                 | dnsConfig for the statefulset                          | `{}`  |
-| `statefulset.env`                           | Additional environment variables to pass to containers | `[]`  |
-| `statefulset.terminationGracePeriodSeconds` | How long to wait until forcefully kill the pod         | `60`  |
-| `statefulset.labels`                        | Labels for the statefulset                             | `{}`  |
-| `statefulset.annotations`                   | Annotations for the Forgejo StatefulSet to be created  | `{}`  |
+| Name                                       | Description                                            | Value |
+| ------------------------------------------ | ------------------------------------------------------ | ----- |
+| `resources`                                | Kubernetes resources                                   | `{}`  |
+| `schedulerName`                            | Use an alternate scheduler, e.g. "stork"               | `""`  |
+| `nodeSelector`                             | NodeSelector for the deployment                        | `{}`  |
+| `tolerations`                              | Tolerations for the deployment                         | `[]`  |
+| `affinity`                                 | Affinity for the deployment                            | `{}`  |
+| `topologySpreadConstraints`                | TopologySpreadConstraints for the deployment           | `[]`  |
+| `dnsConfig`                                | dnsConfig for the deployment                           | `{}`  |
+| `priorityClassName`                        | priorityClassName for the deployment                   | `""`  |
+| `deployment.env`                           | Additional environment variables to pass to containers | `[]`  |
+| `deployment.terminationGracePeriodSeconds` | How long to wait until forcefully kill the pod         | `60`  |
+| `deployment.labels`                        | Labels for the deployment                              | `{}`  |
+| `deployment.annotations`                   | Annotations for the Forgejo deployment to be created   | `{}`  |
+
+### ServiceAccount
+
+| Name                                          | Description                                                                                                                               | Value   |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `serviceAccount.create`                       | Enable the creation of a ServiceAccount                                                                                                   | `false` |
+| `serviceAccount.name`                         | Name of the created ServiceAccount, defaults to release name. Can also link to an externally provided ServiceAccount that should be used. | `""`    |
+| `serviceAccount.automountServiceAccountToken` | Enable/disable auto mounting of the service account token                                                                                 | `false` |
+| `serviceAccount.imagePullSecrets`             | Image pull secrets, available to the ServiceAccount                                                                                       | `[]`    |
+| `serviceAccount.annotations`                  | Custom annotations for the ServiceAccount                                                                                                 | `{}`    |
+| `serviceAccount.labels`                       | Custom labels for the ServiceAccount                                                                                                      | `{}`    |
 
 ### Persistence
 
-| Name                         | Description                                                                                             | Value               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------- |
-| `persistence.enabled`        | Enable persistent storage                                                                               | `true`              |
-| `persistence.existingClaim`  | Use an existing claim to store repository information                                                   | `nil`               |
-| `persistence.size`           | Size for persistence to store repo information                                                          | `10Gi`              |
-| `persistence.accessModes`    | AccessMode for persistence                                                                              | `["ReadWriteOnce"]` |
-| `persistence.labels`         | Labels for the persistence volume claim to be created                                                   | `{}`                |
-| `persistence.annotations`    | Annotations for the persistence volume claim to be created                                              | `{}`                |
-| `persistence.storageClass`   | Name of the storage class to use                                                                        | `nil`               |
-| `persistence.subPath`        | Subdirectory of the volume to mount at                                                                  | `nil`               |
-| `extraVolumes`               | Additional volumes to mount to the Forgejo statefulset                                                  | `[]`                |
-| `extraContainerVolumeMounts` | Mounts that are only mapped into the Forgejo runtime/main container, to e.g. override custom templates. | `[]`                |
-| `extraInitVolumeMounts`      | Mounts that are only mapped into the init-containers. Can be used for additional preconfiguration.      | `[]`                |
-| `extraVolumeMounts`          | **DEPRECATED** Additional volume mounts for init containers and the Forgejo main container              | `[]`                |
+| Name                                              | Description                                                                                             | Value                  |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `persistence.enabled`                             | Enable persistent storage                                                                               | `true`                 |
+| `persistence.create`                              | Whether to create the persistentVolumeClaim for shared storage                                          | `true`                 |
+| `persistence.mount`                               | Whether the persistentVolumeClaim should be mounted (even if not created)                               | `true`                 |
+| `persistence.claimName`                           | Use an existing claim to store repository information                                                   | `gitea-shared-storage` |
+| `persistence.size`                                | Size for persistence to store repo information                                                          | `10Gi`                 |
+| `persistence.accessModes`                         | AccessMode for persistence                                                                              | `["ReadWriteOnce"]`    |
+| `persistence.labels`                              | Labels for the persistence volume claim to be created                                                   | `{}`                   |
+| `persistence.annotations.helm.sh/resource-policy` | Resource policy for the persistence volume claim                                                        | `keep`                 |
+| `persistence.storageClass`                        | Name of the storage class to use                                                                        | `nil`                  |
+| `persistence.subPath`                             | Subdirectory of the volume to mount at                                                                  | `nil`                  |
+| `persistence.volumeName`                          | Name of persistent volume in PVC                                                                        | `""`                   |
+| `extraVolumes`                                    | Additional volumes to mount to the Forgejo deployment                                                   | `[]`                   |
+| `extraContainerVolumeMounts`                      | Mounts that are only mapped into the Forgejo runtime/main container, to e.g. override custom templates. | `[]`                   |
+| `extraInitVolumeMounts`                           | Mounts that are only mapped into the init-containers. Can be used for additional preconfiguration.      | `[]`                   |
+| `extraVolumeMounts`                               | **DEPRECATED** Additional volume mounts for init containers and the Forgejo main container              | `[]`                   |
 
 ### Init
 
-| Name            | Description                                                           | Value |
-| --------------- | --------------------------------------------------------------------- | ----- |
-| `initPreScript` | Bash shell script copied verbatim to the start of the init-container. | `""`  |
+| Name                                       | Description                                                                          | Value   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------ | ------- |
+| `initPreScript`                            | Bash shell script copied verbatim to the start of the init-container.                | `""`    |
+| `initContainers.resources.limits`          | initContainers.limits Kubernetes resource limits for init containers                 | `{}`    |
+| `initContainers.resources.requests.cpu`    | initContainers.requests.cpu Kubernetes cpu resource limits for init containers       | `100m`  |
+| `initContainers.resources.requests.memory` | initContainers.requests.memory Kubernetes memory resource limits for init containers | `128Mi` |
 
 ### Signing
 
@@ -706,20 +936,22 @@ gitea:
 
 ### Gitea
 
-| Name                                   | Description                                                                                                     | Value                |
-| -------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `gitea.admin.username`                 | Username for the Forgejo admin user                                                                             | `gitea_admin`        |
-| `gitea.admin.existingSecret`           | Use an existing secret to store admin user credentials                                                          | `nil`                |
-| `gitea.admin.password`                 | Password for the Forgejo admin user                                                                             | `r8sA8CPHD9!bt6d`    |
-| `gitea.admin.email`                    | Email for the Forgejo admin user                                                                                | `gitea@local.domain` |
-| `gitea.metrics.enabled`                | Enable Forgejo metrics                                                                                          | `false`              |
-| `gitea.metrics.serviceMonitor.enabled` | Enable Forgejo metrics service monitor                                                                          | `false`              |
-| `gitea.ldap`                           | LDAP configuration                                                                                              | `[]`                 |
-| `gitea.oauth`                          | OAuth configuration                                                                                             | `[]`                 |
-| `gitea.config`                         | Configuration for the Forgejo server,ref: [config-cheat-sheet](https://docs.gitea.io/en-us/config-cheat-sheet/) | `{}`                 |
-| `gitea.additionalConfigSources`        | Additional configuration from secret or configmap                                                               | `[]`                 |
-| `gitea.additionalConfigFromEnvs`       | Additional configuration sources from environment variables                                                     | `[]`                 |
-| `gitea.podAnnotations`                 | Annotations for the Forgejo pod                                                                                 | `{}`                 |
+| Name                                   | Description                                                                 | Value                |
+| -------------------------------------- | --------------------------------------------------------------------------- | -------------------- |
+| `gitea.admin.username`                 | Username for the Forgejo admin user                                         | `gitea_admin`        |
+| `gitea.admin.existingSecret`           | Use an existing secret to store admin user credentials                      | `nil`                |
+| `gitea.admin.password`                 | Password for the Forgejo admin user                                         | `r8sA8CPHD9!bt6d`    |
+| `gitea.admin.email`                    | Email for the Forgejo admin user                                            | `gitea@local.domain` |
+| `gitea.metrics.enabled`                | Enable Forgejo metrics                                                      | `false`              |
+| `gitea.metrics.serviceMonitor.enabled` | Enable Forgejo metrics service monitor                                      | `false`              |
+| `gitea.ldap`                           | LDAP configuration                                                          | `[]`                 |
+| `gitea.oauth`                          | OAuth configuration                                                         | `[]`                 |
+| `gitea.config.server.SSH_PORT`         | SSH port for rootlful Forgejo image                                         | `22`                 |
+| `gitea.config.server.SSH_LISTEN_PORT`  | SSH port for rootless Forgejo image                                         | `2222`               |
+| `gitea.additionalConfigSources`        | Additional configuration from secret or configmap                           | `[]`                 |
+| `gitea.additionalConfigFromEnvs`       | Additional configuration sources from environment variables                 | `[]`                 |
+| `gitea.podAnnotations`                 | Annotations for the Forgejo pod                                             | `{}`                 |
+| `gitea.ssh.logLevel`                   | Configure OpenSSH's log level. Only available for root-based Forgejo image. | `INFO`               |
 
 ### LivenessProbe
 
@@ -757,62 +989,52 @@ gitea:
 | `gitea.startupProbe.successThreshold`    | Success threshold for startup probe             | `1`     |
 | `gitea.startupProbe.failureThreshold`    | Failure threshold for startup probe             | `10`    |
 
-### Memcached
+### redis-cluster
 
-Memcached is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/memcached) if enabled in the values. Complete Configuration can be taken from their website.
+| Name                             | Description                                  | Value   |
+| -------------------------------- | -------------------------------------------- | ------- |
+| `redis-cluster.enabled`          | Enable redis                                 | `true`  |
+| `redis-cluster.usePassword`      | Whether to use password authentication       | `false` |
+| `redis-cluster.cluster.nodes`    | Number of redis cluster master nodes         | `3`     |
+| `redis-cluster.cluster.replicas` | Number of redis cluster master node replicas | `0`     |
 
-| Name                                | Description        | Value   |
-| ----------------------------------- | ------------------ | ------- |
-| `memcached.enabled`                 | Enable Memcached   | `true`  |
-| `memcached.service.ports.memcached` | Port for Memcached | `11211` |
+### PostgreSQL-ha
+
+| Name                                        | Description                                                      | Value       |
+| ------------------------------------------- | ---------------------------------------------------------------- | ----------- |
+| `postgresql-ha.enabled`                     | Enable PostgreSQL-ha                                             | `true`      |
+| `postgresql-ha.postgresql.password`         | Password for the `gitea` user (overrides `auth.password`)        | `changeme4` |
+| `postgresql-ha.global.postgresql.database`  | Name for a custom database to create (overrides `auth.database`) | `gitea`     |
+| `postgresql-ha.global.postgresql.username`  | Name for a custom user to create (overrides `auth.username`)     | `gitea`     |
+| `postgresql-ha.global.postgresql.password`  | Name for a custom password to create (overrides `auth.password`) | `gitea`     |
+| `postgresql-ha.postgresql.repmgrPassword`   | Repmgr Password                                                  | `changeme2` |
+| `postgresql-ha.postgresql.postgresPassword` | postgres Password                                                | `changeme1` |
+| `postgresql-ha.pgpool.adminPassword`        | pgpool adminPassword                                             | `changeme3` |
+| `postgresql-ha.service.ports.postgresql`    | PostgreSQL service port (overrides `service.ports.postgresql`)   | `5432`      |
+| `postgresql-ha.primary.persistence.size`    | PVC Storage Request for PostgreSQL-ha volume                     | `10Gi`      |
 
 ### PostgreSQL
 
 PostgreSQL is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/postgresql) if enabled in the values. Complete Configuration can be taken from their website.
 
-| Name                                          | Description                               | Value   |
-| --------------------------------------------- | ----------------------------------------- | ------- |
-| `postgresql.enabled`                          | Enable PostgreSQL                         | `true`  |
-| `postgresql.auth.database`                    | PostgreSQL database                       | `gitea` |
-| `postgresql.auth.username`                    | PostgreSQL username                       | `gitea` |
-| `postgresql.auth.password`                    | PostgreSQL username                       | `gitea` |
-| `postgresql.auth.postgresPassword`            | PostgreSQL admin password                 | `gitea` |
-| `postgresql.primary.service.ports.postgresql` | Port to connect to PostgreSQL service     | `5432`  |
-| `postgresql.primary.persistence.size`         | PVC Storage Request for PostgreSQL volume | `10Gi`  |
-
-### MySQL
-
-MySQL is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/mysql) if enabled in the values. Complete Configuration can be taken from their website.
-
-| Name                                | Description                                                        | Value   |
-| ----------------------------------- | ------------------------------------------------------------------ | ------- |
-| `mysql.enabled`                     | Enable MySQL                                                       | `false` |
-| `mysql.auth.database`               | Name for new database to create.                                   | `gitea` |
-| `mysql.auth.username`               | Username of new user to create.                                    | `gitea` |
-| `mysql.auth.password`               | Password for the new user.Ignored if existing secret is provided   | `gitea` |
-| `mysql.auth.rootPassword`           | Password for the root user. Ignored if existing secret is provided | `gitea` |
-| `mysql.primary.service.ports.mysql` | Port to connect to MySQL service                                   | `3306`  |
-| `mysql.primary.persistence.size`    | PVC Storage Request for MySQL volume                               | `10Gi`  |
-
-### MariaDB
-
-MariaDB is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/mariadb) if enabled in the values. Complete Configuration can be taken from their website.
-
-| Name                                  | Description                                                       | Value   |
-| ------------------------------------- | ----------------------------------------------------------------- | ------- |
-| `mariadb.enabled`                     | Enable MariaDB                                                    | `false` |
-| `mariadb.auth.database`               | Name of the database to create.                                   | `gitea` |
-| `mariadb.auth.username`               | Username of the new user to create.                               | `gitea` |
-| `mariadb.auth.password`               | Password for the new user. Ignored if existing secret is provided | `gitea` |
-| `mariadb.auth.rootPassword`           | Password for the root user.                                       | `gitea` |
-| `mariadb.primary.service.ports.mysql` | Port to connect to MariaDB service                                | `3306`  |
-| `mariadb.primary.persistence.size`    | Persistence size for MariaDB                                      | `10Gi`  |
+| Name                                                    | Description                                                      | Value   |
+| ------------------------------------------------------- | ---------------------------------------------------------------- | ------- |
+| `postgresql.enabled`                                    | Enable PostgreSQL                                                | `false` |
+| `postgresql.global.postgresql.auth.password`            | Password for the `gitea` user (overrides `auth.password`)        | `gitea` |
+| `postgresql.global.postgresql.auth.database`            | Name for a custom database to create (overrides `auth.database`) | `gitea` |
+| `postgresql.global.postgresql.auth.username`            | Name for a custom user to create (overrides `auth.username`)     | `gitea` |
+| `postgresql.global.postgresql.service.ports.postgresql` | PostgreSQL service port (overrides `service.ports.postgresql`)   | `5432`  |
+| `postgresql.primary.persistence.size`                   | PVC Storage Request for PostgreSQL volume                        | `10Gi`  |
 
 ### Advanced
 
-| Name               | Description                                          | Value  |
-| ------------------ | ---------------------------------------------------- | ------ |
-| `checkDeprecation` | Set it to false to skip this basic validation check. | `true` |
+| Name               | Description                                                        | Value     |
+| ------------------ | ------------------------------------------------------------------ | --------- |
+| `checkDeprecation` | Set it to false to skip this basic validation check.               | `true`    |
+| `test.enabled`     | Set it to false to disable test-connection Pod.                    | `true`    |
+| `test.image.name`  | Image name for the wget container used in the test-connection Pod. | `busybox` |
+| `test.image.tag`   | Image tag for the wget container used in the test-connection Pod.  | `latest`  |
+| `extraDeploy`      | Array of extra objects to deploy with the release                  | `[]`      |
 
 ## Contributing
 
@@ -823,4 +1045,5 @@ See [CONTRIBUTORS GUIDE](CONTRIBUTING.md) for details.
 ## Upgrading
 
 This section lists major and breaking changes of each Helm Chart version.
-Please read them carefully to upgrade successfully.
+Please read them carefully to upgrade successfully, especially the change of the **default database backend**!
+If you miss this, blindly upgrading may delete your Postgres instance and you may lose your data!
