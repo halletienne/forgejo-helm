@@ -42,7 +42,7 @@ pipeline:
     image: quay.io/helmpack/chart-testing:v3.10.1
     pull: true
     commands:
-      - git fetch --no-tags --filter=blob:0 origin
+      - git fetch --no-tags --filter=blob:none origin
       - export KUBECONFIG=$${CI_WORKSPACE}/kube.config
       - kubectl get no -o wide
       - ct install --config tools/ct.yml --chart-dirs ./
