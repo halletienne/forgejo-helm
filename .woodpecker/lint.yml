@@ -54,3 +54,9 @@ pipeline:
     commands:
       - apk add yamllint
       - yamllint -f colored .
+
+  chart-testing:
+    image: quay.io/helmpack/chart-testing:v3.10.1
+    pull: true
+    commands:
+      - ct lint --config tools/ct.yaml --charts-dirs ./
