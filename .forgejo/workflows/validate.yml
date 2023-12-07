@@ -5,7 +5,7 @@ on:
 
 jobs:
   prettier:
-    runs-on: docker
+    runs-on: self-hosted
     container:
       image: ghcr.io/containerbase/node:20.10.0
     steps:
@@ -24,7 +24,7 @@ jobs:
       - run: npx markdownlint-cli .
 
   helm-lint:
-    runs-on: docker
+    runs-on: self-hosted
     container:
       image: quay.io/helmpack/chart-testing:v3.10.1
     steps:
