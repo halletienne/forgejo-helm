@@ -21,3 +21,6 @@ runs:
           docker-ce \
           docker-ce-cli \
           ;
+
+    - shell: bash
+      run: docker info

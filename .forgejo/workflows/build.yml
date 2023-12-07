@@ -17,7 +17,7 @@ env:
   HELM_UNITTEST_VERSION: v0.3.6 # renovate: datasource=github-releases depName=helm-unittest packageName=helm-unittest/helm-unittest
   HELM_CHART_TESTING_VERSION: v3.10.1 # renovate: datasource=github-releases depName=chart-testing packageName=helm/chart-testing
   KIND_VERSION: v0.20.0 # renovate: datasource=github-releases depName=kind packageName=kubernetes-sigs/kind
-  KUBECTL_VERSION: v1.21.0 # renovate: datasource=github-releases depName=kubectl packageName=kubernetes/kubernetes
+  KUBECTL_VERSION: v1.28.0 # renovate: datasource=github-releases depName=kubectl packageName=kubernetes/kubernetes
 
 jobs:
   # lint-node:
@@ -73,7 +73,7 @@ jobs:
   #     - run: ct lint --config tools/ct.yml --charts .
 
   e2e:
-    runs-on: self-hosted
+    runs-on: k8s
 
     strategy:
       matrix:
@@ -100,23 +100,11 @@ jobs:
 
       - uses: ./.forgejo/actions/setup-docker
 
-      # - name: install chart-testing ${{ env.HELM_CHART_TESTING_VERSION }}
-      #   run: |
-      #     curl -LO "https://github.com/helm/chart-testing/releases/download/${HELM_CHART_TESTING_VERSION}/chart-testing_${HELM_CHART_TESTING_VERSION#v}_linux_amd64.tar.gz"
-      #     tar -C "/usr/local/bin" -xf "chart-testing_${HELM_CHART_TESTING_VERSION#v}_linux_amd64.tar.gz" ct
-      #     mkdir /etc/ct
-      #     tar --strip 1 -C "/etc/ct" -xf "chart-testing_${HELM_CHART_TESTING_VERSION#v}_linux_amd64.tar.gz" etc
-      #     rm "chart-testing_${HELM_CHART_TESTING_VERSION#v}_linux_amd64.tar.gz"
-      #     ct --version
-
-      - run: docker info
-
-      - run: docker ps
-
       - name: Create kind cluster
         uses: helm/kind-action@dda0770415bac9fc20092cacbc54aa298604d140 # v1.8.0
         with:
           node_image: kindest/node:${{ matrix.k8s }}
+          kubectl_version: ${{ env.KUBECTL_VERSION }}
           version: ${{ env.KIND_VERSION }}
 
       - run: kubectl get no -o wide
