@@ -58,6 +58,7 @@ jobs:
           apt-get -q install -qq \
             make \
             python3 \
+            python3-wheel \
             python3-venv \
             unzip \
             ;
@@ -111,6 +112,7 @@ jobs:
             gnupg \
             make \
             python3 \
+            python3-wheel \
             python3-venv \
             unzip \
             ;
@@ -227,16 +229,14 @@ jobs:
       - run: helm dependency build
       - run: helm package --version "${GITHUB_REF_NAME#v}" -d tmp/ ./
       - run: npm ci
-      - run: npm run changelog "${GITHUB_REF_NAME#v}" tmp/changelog.md
 
       - name: login to codeberg packages
         run: echo ${TOKEN} | helm registry login -u viceice --password-stdin codeberg.org/forgejo-contrib
         env:
           TOKEN: ${{secrets.token}}
 
-      - name: publish chart
+      - name: publish forgejo helm chart
         run: helm push tmp/forgejo-${GITHUB_REF_NAME#v}.tgz oci://codeberg.org/forgejo-contrib
 
-      - name: forgejo release
-        run: |
-          echo TODO: forgejo release
+      - name: publish forgejo release
+        run: npm run forgejo:release
