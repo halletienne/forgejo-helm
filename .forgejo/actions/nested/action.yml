@@ -1,10 +1,6 @@
 # action.yml
 name: nested
-author: viceice
 description: 'testing'
-branding:
-  icon: 'package'
-  color: 'blue'
 
 runs:
   using: 'composite'

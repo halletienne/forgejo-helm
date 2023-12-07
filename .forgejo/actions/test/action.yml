@@ -1,17 +1,13 @@
 # action.yml
 name: test
-author: viceice
 description: 'testing'
-branding:
-  icon: 'package'
-  color: 'blue'
 
 runs:
   using: 'composite'
   steps:
     - shell: bash
       run: |
-        echo "uname: $(uname -p)"
+        echo "uname: $(uname -a)"
         echo "runner.arch: ${{ runner.arch }}"
         echo "RUNNER_ARCH: ${RUNNER_ARCH}"
 
