@@ -1,6 +1,7 @@
+name: test
 on: [pull_request]
 jobs:
-  demo:
+  test:
     runs-on: docker
     steps:
       - name: runner arch
