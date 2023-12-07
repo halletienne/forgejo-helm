@@ -2,7 +2,7 @@ name: test
 on: [pull_request]
 jobs:
   test:
-    runs-on: self-hosted
+    runs-on: k8s
     steps:
       - name: runner arch
         run: |
