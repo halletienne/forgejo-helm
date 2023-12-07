@@ -8,5 +8,5 @@ jobs:
         run: |
           echo "uname: $(uname -p)"
           echo "runner.arch: ${{ runner.arch }}"
-          echo "runner.arch: RUNNER_ARCH"
+          echo "RUNNER_ARCH: ${RUNNER_ARCH}"
       - uses: sigstore/cosign-installer@11086d25041f77fe8fe7b9ea4e48e3b9192b8f19 # v3.1.2
