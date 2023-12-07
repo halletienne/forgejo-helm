@@ -1,7 +1,14 @@
 name: build
 
 on:
-  workflow_call:
+  pull_request:
+  push:
+    branches:
+      - main
+      - release/**
+
+permissions:
+  contents: read
 
 jobs:
   prettier:
@@ -22,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run prettier
       - run: npx markdownlint-cli .
+      - run: make readme
+      - run: git diff --exit-code --name-only README.md
 
   helm-lint:
     runs-on: self-hosted
