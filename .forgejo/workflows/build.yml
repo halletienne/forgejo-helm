@@ -64,16 +64,14 @@ jobs:
             ;
 
       - name: install helm
-        uses: https://github.com/azure/setup-helm@5119fcb9089d432beecbf79bb2c7915207344b78 # v3.5
+        uses: azure/setup-helm@5119fcb9089d432beecbf79bb2c7915207344b78 # v3.5
         with:
           version: v3.13.2 # renovate: datasource=github-releases depName=helm packageName=helm/helm
 
       - run: helm plugin install --version ${{ env.HELM_UNITTEST_VERSION }} https://github.com/helm-unittest/helm-unittest
 
-      - uses: https://github.com/sigstore/cosign-installer@1fc5bd396d372bee37d608f955b336615edf79c8 # v3.2.0
-
       - name: install chart-testing
-        uses: https://github.com/helm/chart-testing-action@e6669bcd63d7cb57cb4380c33043eebe5d111992 # v2.6.1
+        uses: helm/chart-testing-action@e6669bcd63d7cb57cb4380c33043eebe5d111992 # v2.6.1
         with:
           version: v3.10.1 # renovate: datasource=github-releases depName=chart-testing packageName=helm/chart-testing
 
@@ -156,10 +154,8 @@ jobs:
       #     rm "chart-testing_${HELM_CHART_TESTING_VERSION#v}_linux_amd64.tar.gz"
       #     ct --version
 
-      - uses: https://github.com/sigstore/cosign-installer@1fc5bd396d372bee37d608f955b336615edf79c8 # v3.2.0
-
       - name: Install chart-testing
-        uses: https://github.com/helm/chart-testing-action@e6669bcd63d7cb57cb4380c33043eebe5d111992 # v2.6.1
+        uses: helm/chart-testing-action@e6669bcd63d7cb57cb4380c33043eebe5d111992 # v2.6.1
         with:
           version: v3.10.1 # renovate: datasource=github-releases depName=chart-testing packageName=helm/chart-testing
 
@@ -171,7 +167,7 @@ jobs:
       - run: docker info
 
       - name: Create kind ${{ matrix.k8s }} cluster
-        uses: https://github.com/helm/kind-action@dda0770415bac9fc20092cacbc54aa298604d140 # v1.8.0
+        uses: helm/kind-action@dda0770415bac9fc20092cacbc54aa298604d140 # v1.8.0
         with:
           node_image: kindest/node:${{ matrix.k8s }}
           version: v0.20.0 # renovate: datasource=github-releases depName=kind packageName=kubernetes-sigs/kind
