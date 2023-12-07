@@ -9,6 +9,7 @@ runs:
       name: create cache
       run: |
         mkdir -p /opt/hostedtoolcache
+        mkdir -p /srv/forgejo-renovate/.cache/act/tool_cache
     - shell: bash
       name: install deps
       run: |
