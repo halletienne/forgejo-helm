@@ -7,7 +7,9 @@ runs:
   steps:
     - shell: bash
       run: |
+        echo "--------------------------------------------"
+        echo "nested action"
         echo "uname: $(uname -p)"
         echo "runner.arch: ${{ runner.arch }}"
         echo "RUNNER_ARCH: ${RUNNER_ARCH}"
-    # - uses: sigstore/cosign-installer@11086d25041f77fe8fe7b9ea4e48e3b9192b8f19 # v3.1.2
+    - uses: sigstore/cosign-installer@11086d25041f77fe8fe7b9ea4e48e3b9192b8f19 # v3.1.2
