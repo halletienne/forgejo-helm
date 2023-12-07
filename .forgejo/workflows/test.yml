@@ -11,6 +11,18 @@ jobs:
           echo "RUNNER_ARCH: ${RUNNER_ARCH}"
           mkdir -p /opt/hostedtoolcache
 
+      - name: install deps
+        run: |
+          apt-get update -qq
+          apt-get -q install -qq \
+            make \
+            python3 \
+            python3-wheel \
+            python3-venv \
+            unzip \
+            ;
+          mkdir -p /opt/hostedtoolcache
+
       - uses: actions/checkout@v4
         with:
           show-progress: false
