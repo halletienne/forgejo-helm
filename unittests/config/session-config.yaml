@@ -3,7 +3,7 @@ release:
   name: gitea-unittests
   namespace: testing
 tests:
-  - it: "session is configured correctly for redis-cluster"
+  - it: 'session is configured correctly for redis-cluster'
     template: templates/gitea/config.yaml
     set:
       redis-cluster:
@@ -29,7 +29,7 @@ tests:
             PROVIDER=memory
             PROVIDER_CONFIG=
 
-  - it: "session can be customized when redis-cluster is disabled"
+  - it: 'session can be customized when redis-cluster is disabled'
     template: templates/gitea/config.yaml
     set:
       redis-cluster:

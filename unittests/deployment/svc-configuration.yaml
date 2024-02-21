@@ -16,7 +16,7 @@ tests:
     asserts:
       - equal:
           path: metadata.labels["gitea/testkey"]
-          value: "testvalue"
+          value: 'testvalue'
 
   - it: keeps existing labels (ssh)
     template: templates/gitea/ssh-svc.yaml
@@ -38,7 +38,7 @@ tests:
     asserts:
       - equal:
           path: metadata.labels["gitea/testkey"]
-          value: "testvalue"
+          value: 'testvalue'
 
   - it: keeps existing labels (http)
     template: templates/gitea/http-svc.yaml

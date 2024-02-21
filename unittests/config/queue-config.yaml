@@ -3,7 +3,7 @@ release:
   name: gitea-unittests
   namespace: testing
 tests:
-  - it: "queue is configured correctly for redis-cluster"
+  - it: 'queue is configured correctly for redis-cluster'
     template: templates/gitea/config.yaml
     set:
       redis-cluster:
@@ -29,7 +29,7 @@ tests:
             CONN_STR=
             TYPE=level
 
-  - it: "queue can be customized when redis-cluster is disabled"
+  - it: 'queue can be customized when redis-cluster is disabled'
     template: templates/gitea/config.yaml
     set:
       redis-cluster:

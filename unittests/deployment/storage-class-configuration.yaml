@@ -13,27 +13,27 @@ tests:
   - it: should set storageClassName when persistence.storageClass is defined
     template: templates/gitea/pvc.yaml
     set:
-      persistence.storageClass: "my-storage-class"
+      persistence.storageClass: 'my-storage-class'
     asserts:
       - equal:
-          path: "spec.storageClassName"
-          value: "my-storage-class"
+          path: 'spec.storageClassName'
+          value: 'my-storage-class'
 
   - it: should set global.storageClass when persistence.storageClass is not defined
     template: templates/gitea/pvc.yaml
     set:
-      global.storageClass: "default-storage-class"
+      global.storageClass: 'default-storage-class'
     asserts:
       - equal:
           path: spec.storageClassName
-          value: "default-storage-class"
+          value: 'default-storage-class'
 
   - it: should set storageClassName when persistence.storageClass is defined and global.storageClass is defined
     template: templates/gitea/pvc.yaml
     set:
-      global.storageClass: "default-storage-class"
-      persistence.storageClass: "my-storage-class"
+      global.storageClass: 'default-storage-class'
+      persistence.storageClass: 'my-storage-class'
     asserts:
       - equal:
           path: spec.storageClassName
-          value: "my-storage-class"
+          value: 'my-storage-class'
