@@ -63,10 +63,9 @@ It is published under the MIT license.
 
 ## Introduction
 
-This Helm chart is based on the [Gitea
-chart](https://gitea.com/gitea/helm-chart). Yet it takes a completely different
-approach in providing a database and cache with dependencies. Additionally,
-this chart allows to provide LDAP and admin user configuration with values.
+This Helm chart is based on the [Gitea chart](https://gitea.com/gitea/helm-chart).
+Yet it takes a completely different approach in providing a database and cache with dependencies.
+Additionally, this chart allows to provide LDAP and admin user configuration with values.
 
 ## Update and versioning policy
 
