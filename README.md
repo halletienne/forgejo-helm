@@ -989,22 +989,26 @@ To comply with the Forgejo helm chart definition of the digest parameter, a "cus
 
 ### Gitea
 
-| Name                                   | Description                                                                 | Value                |
-| -------------------------------------- | --------------------------------------------------------------------------- | -------------------- |
-| `gitea.admin.username`                 | Username for the Forgejo admin user                                         | `gitea_admin`        |
-| `gitea.admin.existingSecret`           | Use an existing secret to store admin user credentials                      | `nil`                |
-| `gitea.admin.password`                 | Password for the Forgejo admin user                                         | `r8sA8CPHD9!bt6d`    |
-| `gitea.admin.email`                    | Email for the Forgejo admin user                                            | `gitea@local.domain` |
-| `gitea.metrics.enabled`                | Enable Forgejo metrics                                                      | `false`              |
-| `gitea.metrics.serviceMonitor.enabled` | Enable Forgejo metrics service monitor                                      | `false`              |
-| `gitea.ldap`                           | LDAP configuration                                                          | `[]`                 |
-| `gitea.oauth`                          | OAuth configuration                                                         | `[]`                 |
-| `gitea.config.server.SSH_PORT`         | SSH port for rootlful Forgejo image                                         | `22`                 |
-| `gitea.config.server.SSH_LISTEN_PORT`  | SSH port for rootless Forgejo image                                         | `2222`               |
-| `gitea.additionalConfigSources`        | Additional configuration from secret or configmap                           | `[]`                 |
-| `gitea.additionalConfigFromEnvs`       | Additional configuration sources from environment variables                 | `[]`                 |
-| `gitea.podAnnotations`                 | Annotations for the Forgejo pod                                             | `{}`                 |
-| `gitea.ssh.logLevel`                   | Configure OpenSSH's log level. Only available for root-based Forgejo image. | `INFO`               |
+| Name                                        | Description                                                                                                                                               | Value                               |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `gitea.admin.username`                      | Username for the Forgejo admin user                                                                                                                       | `gitea_admin`                       |
+| `gitea.admin.existingSecret`                | Use an existing secret to store admin user credentials                                                                                                    | `nil`                               |
+| `gitea.admin.password`                      | Password for the Forgejo admin user                                                                                                                       | `r8sA8CPHD9!bt6d`                   |
+| `gitea.admin.email`                         | Email for the Forgejo admin user                                                                                                                          | `gitea@local.domain`                |
+| `gitea.metrics.enabled`                     | Enable Forgejo metrics                                                                                                                                    | `false`                             |
+| `gitea.metrics.serviceMonitor.enabled`      | Enable Forgejo metrics service monitor                                                                                                                    | `false`                             |
+| `gitea.ldap`                                | LDAP configuration                                                                                                                                        | `[]`                                |
+| `gitea.oauth`                               | OAuth configuration                                                                                                                                       | `[]`                                |
+| `gitea.config.APP_NAME`                     | Application name, used in the page title.                                                                                                                 | `Forgejo: Beyond coding. We forge.` |
+| `gitea.config.RUN_MODE`                     | Application run mode, affects performance and debugging: `dev` or `prod`                                                                                  | `prod`                              |
+| `gitea.config.repository.SCRIPT_TYPE`       | Script type this server supports                                                                                                                          | `bash`                              |
+| `gitea.config.server.SSH_PORT`              | SSH port for rootlful Forgejo image                                                                                                                       | `22`                                |
+| `gitea.config.server.SSH_LISTEN_PORT`       | SSH port for rootless Forgejo image                                                                                                                       | `2222`                              |
+| `gitea.config.security.PASSWORD_COMPLEXITY` | Comma separated list of character classes required to pass minimum complexity. If left empty or no valid values are specified, checking is disabled (off) | `off`                               |
+| `gitea.additionalConfigSources`             | Additional configuration from secret or configmap                                                                                                         | `[]`                                |
+| `gitea.additionalConfigFromEnvs`            | Additional configuration sources from environment variables                                                                                               | `[]`                                |
+| `gitea.podAnnotations`                      | Annotations for the Forgejo pod                                                                                                                           | `{}`                                |
+| `gitea.ssh.logLevel`                        | Configure OpenSSH's log level. Only available for root-based Forgejo image.                                                                               | `INFO`                              |
 
 ### LivenessProbe
 
