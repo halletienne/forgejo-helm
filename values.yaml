@@ -408,18 +408,21 @@ gitea:
   ssh:
     logLevel: 'INFO'
 
-  # Every value described in the [Cheat
-  # Sheet](https://forgejo.org/docs/latest/admin/config-cheat-sheet/) can be set
-  # as a Helm value.  Configuration sections map to (lowercased) YAML blocks,
-  # while the keys themselves remain in all caps.
-  #
-  ## @section `app.ini` overrides ([full list](https://forgejo.org/docs/latest/admin/config-cheat-sheet/))
+  ## @section `app.ini` overrides
+  ## @descriptionStart
+  ##
+  ## Every value described in the [Cheat
+  ## Sheet](https://forgejo.org/docs/latest/admin/config-cheat-sheet/) can be
+  ## set as a Helm value.  Configuration sections map to (lowercased) YAML
+  ## blocks, while the keys themselves remain in all caps.
+  ##
+  ## @descriptionEnd
   config:
     # values in the DEFAULT section
     # (https://forgejo.org/docs/latest/admin/config-cheat-sheet/#overall-default)
     # are un-namespaced
 
-    ## @param gitea.config.APP_NAME Application name, used in the page title.
+    ## @param gitea.config.APP_NAME Application name, used in the page title
     APP_NAME: 'Forgejo: Beyond coding. We forge.'
 
     ## @param gitea.config.RUN_MODE Application run mode, affects performance and debugging: `dev` or `prod`
@@ -467,8 +470,8 @@ gitea:
     ## @param gitea.config.service Configuration for miscellaneous Forgejo services
     service: {}
 
-    ## @param gitea.config.ssh SSH key requirements
-    ssh: {}
+    ## @param gitea.config.ssh.minimum_key_sizes SSH minimum key sizes
+    ssh.minimum_key_sizes: {}
 
     ## @param gitea.config.webhook Webhook settings
     webhook: {}
@@ -518,8 +521,8 @@ gitea:
     ## @param gitea.config.markup Configuration for advanced markup processors
     markup: {}
 
-    ## @param gitea.config.highlight Syntax highlighting configuration
-    highlight: {}
+    ## @param gitea.config.highlight.mapping File extension to language mapping overrides for syntax highlighting
+    highlight.mapping: {}
 
     ## @param gitea.config.time Locale settings
     time: {}
