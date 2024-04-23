@@ -1008,7 +1008,7 @@ To comply with the Forgejo helm chart definition of the digest parameter, a "cus
 
 Every value described in the [Cheat
 Sheet](https://forgejo.org/docs/latest/admin/config-cheat-sheet/) can be
-set as a Helm value.  Configuration sections map to (lowercased) YAML
+set as a Helm value. Configuration sections map to (lowercased) YAML
 blocks, while the keys themselves remain in all caps.
 
 | Name                                 | Description                                                                                                                                   | Value                               |
