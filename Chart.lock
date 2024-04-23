@@ -1,12 +1,12 @@
 dependencies:
 - name: postgresql
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 15.1.4
+  version: 15.2.5
 - name: postgresql-ha
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 14.0.0
+  version: 14.0.5
 - name: redis-cluster
   repository: oci://registry-1.docker.io/bitnamicharts
-  version: 10.0.0
-digest: sha256:f48befded1e1f1df0465f25ea4404262f44b23a910cc2573f30ab950f4ee0df4
-generated: "2024-03-25T07:01:36.495345256Z"
+  version: 10.0.2
+digest: sha256:9d09fe6921721c807217899dea60fb8f4ba2f3571475bb27c70efef1d7906e21
+generated: "2024-04-22T12:01:42.540957611Z"
