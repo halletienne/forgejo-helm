@@ -1,6 +1,0 @@
-image:
-  registry: codeberg.org
-  repository: forgejo-experimental/forgejo
-  tag: 8.0-test
-  pullPolicy: Always
-  # rootless: true <- default
