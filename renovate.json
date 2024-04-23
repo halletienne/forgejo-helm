@@ -69,13 +69,17 @@
       "dependencyDashboardApproval": true,
       "automerge": false
     },
-
     {
       "description": "Use test scope for forgejo ci tests",
       "matchFileNames": ["ci/*.yml"],
       "additionalBranchPrefix": "ci-forgejo-",
       "semanticCommitType": "ci",
       "semanticCommitScope": "forgejo"
+    },
+    {
+      "description": "Update only daily for forgejo ci tests",
+      "matchFileNames": ["ci/*.yml"],
+      "extends": ["schedule:daily"]
     }
   ],
   "customManagers": [
