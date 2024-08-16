@@ -76,7 +76,7 @@
     },
     {
       "description": "Require approval and no automerge for k3s major and minor updates",
-      "matchPackageNames": [ "k3s-io/k3s"],
+      "matchPackageNames": ["k3s-io/k3s"],
       "matchUpdateTypes": ["major", "minor"],
       "dependencyDashboardApproval": true,
       "automerge": false
@@ -134,6 +134,6 @@
     }
   ],
   "helm-values": {
-    "fileMatch": ["^ci/.+\\.yaml$"]
+    "fileMatch": ["^ci/.+\\.ya?ml$"]
   }
 }
