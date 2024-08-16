@@ -16,5 +16,8 @@ runs:
         curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=${INPUT_VERSION} K3S_KUBECONFIG_MODE=640 sh -s - server
         echo "KUBECONFIG=/etc/rancher/k3s/k3s.yaml" >> $GITHUB_ENV
     - shell: bash
+      name: wait for nodes
+      run: kubectl wait --for=condition=Ready nodes --all --timeout=600s
+    - shell: bash
       name: check k3s
       run: kubectl cluster-info
