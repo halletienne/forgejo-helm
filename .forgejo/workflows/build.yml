@@ -78,12 +78,14 @@ jobs:
 
     strategy:
       matrix:
-        k8s:
-          # from https://hub.docker.com/r/kindest/node/tags
-          - v1.27.16 # renovate: kindest
-          - v1.28.13 # renovate: kindest
-          - v1.29.8 # renovate: kindest
-          - v1.30.4 # renovate: kindest
+        #   k8s:
+        #     # from https://hub.docker.com/r/kindest/node/tags
+        #     - v1.27.16 # renovate: kindest
+        #     - v1.28.13 # renovate: kindest
+        #     - v1.29.8 # renovate: kindest
+        #     - v1.30.4 # renovate: kindest
+        k3s:
+          - v1.30.3+k3s1 # renovate: k3s
 
     steps:
       - run: cat /etc/os-release
@@ -107,14 +109,18 @@ jobs:
         with:
           version: ${{ env.HELM_CHART_TESTING_VERSION }}
 
-      - uses: ./.forgejo/actions/setup-docker
-
-      - name: Create kind cluster
-        uses: helm/kind-action@0025e74a8c7512023d06dc019c617aa3cf561fde # v1.10.0
+      - uses: ./.forgejo/actions/setup-k3s
         with:
-          node_image: kindest/node:${{ matrix.k8s }}
-          kubectl_version: ${{ env.KUBECTL_VERSION }}
-          version: ${{ env.KIND_VERSION }}
+          version: ${{ matrix.k3s }}
+
+      # - uses: ./.forgejo/actions/setup-docker
+
+      # - name: Create kind cluster
+      #   uses: helm/kind-action@0025e74a8c7512023d06dc019c617aa3cf561fde # v1.10.0
+      #   with:
+      #     node_image: kindest/node:${{ matrix.k8s }}
+      #     kubectl_version: ${{ env.KUBECTL_VERSION }}
+      #     version: ${{ env.KIND_VERSION }}
 
       - run: kubectl get no -o wide
 
