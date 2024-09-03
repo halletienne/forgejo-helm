@@ -224,3 +224,14 @@ stringData:
     configure_oauth
 
     echo '==== END GITEA CONFIGURATION ===='
+
+  add_runner_secret.sh: |-
+    #!/usr/bin/env bash
+
+    set -euo pipefail
+
+    echo '==== BEGIN ADD RUNNER SECRET ===='
+
+    forgejo forgejo-cli actions register --name "{{ include "gitea.fullname" . }}-runner" --secret "${RUNNER_SECRET}"
+
+    echo '==== END ADD RUNNER SECRET ===='

@@ -46,16 +46,22 @@
   - [Init](#init)
   - [Signing](#signing)
   - [Gitea](#gitea)
+  - [`app.ini` overrides](#appini-overrides)
+  - [Actions Runner](#actions-runner)
+    - [Registration Secret](#registration-secret)
   - [LivenessProbe](#livenessprobe)
   - [ReadinessProbe](#readinessprobe)
   - [StartupProbe](#startupprobe)
-  - [redis-cluster](#redis-cluster)
-  - [redis](#redis)
+  - [Redis® Cluster](#redis-cluster)
+  - [Redis®](#redis)
   - [PostgreSQL HA](#postgresql-ha)
   - [PostgreSQL](#postgresql)
   - [Advanced](#advanced)
 - [Contributing](#contributing)
 - [Upgrading](#upgrading)
+  - [To v8.0.0](#to-v800)
+  - [To v7.0.0](#to-v700)
+  - [To v6.0.0](#to-v600)
 
 [Forgejo](https://forgejo.org/) is a community managed lightweight code hosting solution written in Go.
 It is published under the MIT license.
@@ -1075,6 +1081,34 @@ blocks, while the keys themselves remain in all caps.
 | `gitea.config.proxy`                 | Proxy configuration (disabled by default)                                                                                                      | `{}`                                |
 | `gitea.config.actions`               | Configuration for [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/)                                                             | `{}`                                |
 | `gitea.config.other`                 | Uncategorized configuration options                                                                                                            | `{}`                                |
+
+### Actions Runner
+
+The chart can deploy an [Actions Runner](https://forgejo.org/docs/latest/admin/actions/#forgejo-runner).
+
+**Note** You also need to set `gitea.config.actions.enabled=true` if you want to use runners.
+
+The available runner tags are listed here: <https://code.forgejo.org/forgejo/-/packages/container/runner/versions>
+
+| Name                                          | Description                                                | Value              |
+|-----------------------------------------------|------------------------------------------------------------|--------------------|
+| `gitea.actions.runner.enabled`                | Enable automatic deployment of a runner.                   | `false`            |
+| `gitea.actions.runner.image.pullPolicy`       | Overrides the pull policy set globally for actions runners |                    |
+| `gitea.actions.runner.image.registry`         | Image registry, e.g. gcr.io,docker.io                      | `code.forgejo.org` |
+| `gitea.actions.runner.image.repository`       | Image to start for this pod                                | `forgejo/runner`   |
+| `gitea.actions.runner.image.tag`              | Tag to deploy                                              |                    |
+| `gitea.actions.runner.registrationSecretName` | Name of secret containing the registration secret          | ~                  |
+| `gitea.actions.runner.replicas`               | Number of replicas to automatically deploy                 | 1                  |
+| `gitea.actions.runner.runnerLabels`           | Forgejo Runner labels to assign to the runner              | `["docker"]`       |
+
+#### Registration Secret
+
+The Runner needs to register itself with Forgejo. The chart will use the
+secret named by `gitea.actions.runner.registrationSecretName`, key
+`runner-registration-secret` to both add a runner with that secret to
+Forgejo at the application level, as well as register the runner when it
+starts up. If `registrationSecretName` is not set, the chart will create
+a secret for you. An existing secret will be reused.
 
 ### LivenessProbe
 
