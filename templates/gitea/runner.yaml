@@ -1,0 +1,92 @@
+{{- if .Values.gitea.actions.runner.enabled -}}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "gitea.fullname" . }}-runner
+  labels:
+    {{- include "gitea.actions.runner.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.gitea.actions.runner.replicas }}
+  selector:
+    matchLabels:
+      {{- include "gitea.actions.runner.selectorLabels" . | nindent 6 }}
+  serviceName: {{ include "gitea.fullname" . }}-runner
+  template:
+    metadata:
+      labels:
+        {{- include "gitea.actions.runner.labels" . | nindent 8 }}
+    spec:
+      {{- if .Values.schedulerName }}
+      schedulerName: "{{ .Values.schedulerName }}"
+      {{- end }}
+      {{- if .Values.priorityClassName }}
+      priorityClassName: "{{ .Values.priorityClassName }}"
+      {{- end }}
+      {{- include "gitea.images.pullSecrets" . | nindent 6 }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      initContainers:
+        - name: configure-runner
+          image: "{{ include "gitea.actions-image" . }}"
+          imagePullPolicy: {{ default .Values.image.pullPolicy .Values.gitea.actions.runner.image.pullPolicy }}
+          command: [ "forgejo-runner" ]
+          args:
+            - "create-runner-file"
+            - "--connect"
+            - "--secret-file" 
+            - "/runner-secret/runner-registration-secret"
+            - "--instance"
+            - "http://{{ .Release.Name }}-http:{{ .Values.service.http.port }}"
+            - "--labels"
+            - "{{ join "," .Values.gitea.actions.runner.runnerLabels }}"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: runner-secret
+              mountPath: /runner-secret
+            - name: temp
+              mountPath: /tmp
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ include "gitea.actions-image" . }}"
+          imagePullPolicy: {{ default .Values.image.pullPolicy .Values.gitea.actions.runner.image.pullPolicy }}
+          env:
+            - name: DOCKER_HOST
+              value: tcp://localhost:2376
+            - name: DOCKER_CERT_PATH
+              value: /certs/client
+            - name: DOCKER_TLS_VERIFY
+              value: "1"
+          command: [ "forgejo-runner" ]
+          args:
+            - daemon
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+            - name: data
+              mountPath: /data
+            - name: temp
+              mountPath: /tmp
+        - name: daemon
+          image: docker:23.0.6-dind-rootless
+          env:
+            - name: DOCKER_TLS_CERTDIR
+              value: /certs
+          # NOTE: the container needs to run as root to configure dockerd, but
+          # dockerd itself is NOT run as root
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+      volumes:
+        - name: certs
+          emptyDir: {}
+        - name: data
+          emptyDir: {}
+        - name: temp
+          emptyDir: {}
+        - name: runner-secret
+          secret:
+            secretName: {{ include "gitea.fullname" . }}-runner-registration
+{{- end }}

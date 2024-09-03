@@ -355,6 +355,26 @@ gitea:
     email: 'gitea@local.domain'
     passwordMode: keepUpdated
 
+  ## @param gitea.actions.runner.enabled Enable automatic deployment of a runner. You also need to set gitea.config.actions.enabled
+  ## @param gitea.actions.runner.image.registry Image registry, e.g. gcr.io,docker.io
+  ## @param gitea.actions.runner.image.repository Image to start for this pod
+  ## @param gitea.actions.runner.image.tag Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions).
+  ## @param gitea.actions.runner.image.pullPolicy Overrides the pull policy set globally for actions runners
+  ## @param gitea.actions.runner.registrationSecretName Name of secret containing the registration secret. If unset, the chart will create one
+  ## @param gitea.actions.runner.replicas Number of replicas to automatically deploy
+  ## @param gitea.actions.runner.runnerLabels Forgejo Runner labels to assign to the runner
+  actions:
+    runner:
+      enabled: false
+      image:
+        registry: "code.forgejo.org"
+        repository: forgejo/runner
+        tag: "3.5.1"
+        pullPolicy: IfNotPresent
+      registrationSecretName: ~
+      replicas: 1
+      runnerLabels: ["docker"]
+
   ## @param gitea.metrics.enabled Enable Forgejo metrics
   ## @param gitea.metrics.serviceMonitor.enabled Enable Forgejo metrics service monitor
   metrics:
