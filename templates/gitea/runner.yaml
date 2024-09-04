@@ -42,8 +42,6 @@ spec:
               mountPath: /data
             - name: runner-secret
               mountPath: /runner-secret
-            - name: temp
-              mountPath: /tmp
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ include "gitea.actions-image" . }}"
@@ -68,8 +66,6 @@ spec:
               subPath: config.yaml
             - name: data
               mountPath: /data
-            - name: temp
-              mountPath: /tmp
         - name: daemon
           image: docker:23.0.6-dind-rootless
           env:
@@ -89,8 +85,6 @@ spec:
           configMap:
             name: {{ include "gitea.fullname" . }}-runner
         - name: data
-          emptyDir: {}
-        - name: temp
           emptyDir: {}
         - name: runner-secret
           secret:
