@@ -1086,8 +1086,6 @@ blocks, while the keys themselves remain in all caps.
 
 The chart can deploy an [Actions Runner](https://forgejo.org/docs/latest/admin/actions/#forgejo-runner).
 
-**Note** You also need to set `gitea.config.actions.enabled=true` if you want to use runners.
-
 The available runner tags are listed here: <https://code.forgejo.org/forgejo/-/packages/container/runner/versions>
 
 The **Runner Configuration** `gitea.actions.runner.config` is simply the contents of the
