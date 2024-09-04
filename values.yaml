@@ -371,9 +371,9 @@ gitea:
           labels:
             - docker:docker://node:16-bullseye
       image:
-        registry: "code.forgejo.org"
+        registry: code.forgejo.org
         repository: forgejo/runner
-        tag: "3.5.1"
+        tag: 3.5.1
         pullPolicy: IfNotPresent
       registrationSecretName: ~
       replicas: 1
