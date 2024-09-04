@@ -37,8 +37,6 @@ spec:
             - "/runner-secret/runner-registration-secret"
             - "--instance"
             - "http://{{ .Release.Name }}-http:{{ .Values.service.http.port }}"
-            - "--labels"
-            - "{{ join "," .Values.gitea.actions.runner.runnerLabels }}"
           volumeMounts:
             - name: data
               mountPath: /data
@@ -60,9 +58,14 @@ spec:
           command: [ "forgejo-runner" ]
           args:
             - daemon
+            - "--config"
+            - /config.yaml
           volumeMounts:
             - name: certs
               mountPath: /certs
+            - name: config
+              mountPath: /config.yaml
+              subPath: config.yaml
             - name: data
               mountPath: /data
             - name: temp
@@ -82,6 +85,9 @@ spec:
       volumes:
         - name: certs
           emptyDir: {}
+        - name: config
+          configMap:
+            name: {{ include "gitea.fullname" . }}-runner
         - name: data
           emptyDir: {}
         - name: temp

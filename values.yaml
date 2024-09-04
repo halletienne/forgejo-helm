@@ -366,6 +366,10 @@ gitea:
   actions:
     runner:
       enabled: false
+      config:
+        runner:
+          labels:
+            - docker:docker://node:16-bullseye
       image:
         registry: "code.forgejo.org"
         repository: forgejo/runner
@@ -373,7 +377,6 @@ gitea:
         pullPolicy: IfNotPresent
       registrationSecretName: ~
       replicas: 1
-      runnerLabels: ["docker"]
 
   ## @param gitea.metrics.enabled Enable Forgejo metrics
   ## @param gitea.metrics.serviceMonitor.enabled Enable Forgejo metrics service monitor
