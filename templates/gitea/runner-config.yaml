@@ -1,9 +1,9 @@
-{{- if .Values.gitea.actions.runner.enabled -}}
+{{- if .Values.forgejo_runner.enabled -}}
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: {{ include "gitea.fullname" . }}-runner
 data:
   config.yaml: |
-{{ toYaml .Values.gitea.actions.runner.config | indent 4 }}
+{{ toYaml .Values.forgejo_runner.config | indent 4 }}
 {{- end }}

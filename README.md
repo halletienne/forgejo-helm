@@ -47,11 +47,10 @@
   - [Signing](#signing)
   - [Gitea](#gitea)
   - [`app.ini` overrides](#appini-overrides)
-  - [Actions Runner](#actions-runner)
-    - [Registration Secret](#registration-secret)
   - [LivenessProbe](#livenessprobe)
   - [ReadinessProbe](#readinessprobe)
   - [StartupProbe](#startupprobe)
+  - [Forgejo Runner](#forgejo-runner)
   - [redis-cluster](#redis-cluster)
   - [redis](#redis)
   - [PostgreSQL HA](#postgresql-ha)
@@ -1016,6 +1015,7 @@ To comply with the Forgejo helm chart definition of the digest parameter, a "cus
 | `gitea.admin.passwordMode`             | Mode for how to set/update the admin user password. Options are: initialOnlyNoReset, initialOnlyRequireReset, and keepUpdated | `keepUpdated`        |
 | `gitea.metrics.enabled`                | Enable Forgejo metrics                                                                                                        | `false`              |
 | `gitea.metrics.serviceMonitor.enabled` | Enable Forgejo metrics service monitor                                                                                        | `false`              |
+| `gitea.actions.enabled`                | enable actions and runners                                                                                                    | `true`               |
 | `gitea.ldap`                           | LDAP configuration                                                                                                            | `[]`                 |
 | `gitea.oauth`                          | OAuth configuration                                                                                                           | `[]`                 |
 | `gitea.additionalConfigSources`        | Additional configuration from secret or configmap                                                                             | `[]`                 |
@@ -1079,47 +1079,6 @@ blocks, while the keys themselves remain in all caps.
 | `gitea.config.actions`               | Configuration for [Forgejo Actions](https://forgejo.org/docs/latest/user/actions/)                                                             | `{}`                                |
 | `gitea.config.other`                 | Uncategorized configuration options                                                                                                            | `{}`                                |
 
-### Actions Runner
-
-The chart can deploy an [Actions Runner](https://forgejo.org/docs/latest/admin/actions/#forgejo-runner).
-
-The available runner tags are listed here: <https://code.forgejo.org/forgejo/-/packages/container/runner/versions>
-
-The **Runner Configuration** `gitea.actions.runner.config` is simply the contents of the
-[runner config file](https://forgejo.codeberg.page/docs/v1.20/admin/actions/#configuration).
-Make sure to specify at least one label so that workflows can find the runner.
-
-Default runner config:
-
-```yaml
-gitea:
-  actions:
-      config:
-        runner:
-          labels:
-            - docker:docker://node:16-bullseye
- ```
-
-| Name                                          | Description                                                | Value              |
-|-----------------------------------------------|------------------------------------------------------------|--------------------|
-| `gitea.actions.runner.config`                 | Runner configuration map.                                  |                    |
-| `gitea.actions.runner.enabled`                | Enable automatic deployment of a runner.                   | `false`            |
-| `gitea.actions.runner.image.pullPolicy`       | Overrides the pull policy set globally for actions runners |                    |
-| `gitea.actions.runner.image.registry`         | Image registry, e.g. gcr.io,docker.io                      | `code.forgejo.org` |
-| `gitea.actions.runner.image.repository`       | Image to start for this pod                                | `forgejo/runner`   |
-| `gitea.actions.runner.image.tag`              | Tag to deploy                                              |                    |
-| `gitea.actions.runner.registrationSecretName` | Name of secret containing the registration secret          | ~                  |
-| `gitea.actions.runner.replicas`               | Number of replicas to automatically deploy                 | 1                  |
-
-#### Registration Secret
-
-The Runner needs to register itself with Forgejo. The chart will use the
-secret named by `gitea.actions.runner.registrationSecretName`, key
-`runner-registration-secret` to both add a runner with that secret to
-Forgejo at the application level, as well as register the runner when it
-starts up. If `registrationSecretName` is not set, the chart will create
-a secret for you. An existing secret will be reused.
-
 ### LivenessProbe
 
 | Name                                      | Description                                      | Value  |
@@ -1155,6 +1114,35 @@ a secret for you. An existing secret will be reused.
 | `gitea.startupProbe.periodSeconds`       | Period for startup probe                        | `10`    |
 | `gitea.startupProbe.successThreshold`    | Success threshold for startup probe             | `1`     |
 | `gitea.startupProbe.failureThreshold`    | Failure threshold for startup probe             | `10`    |
+
+### Forgejo Runner
+
+The chart can deploy an [Actions Runner](https://forgejo.org/docs/latest/admin/actions/#forgejo-runner).
+
+The **Runner Configuration** `forgejo_runner.config` is simply the contents of the
+[runner config file](https://forgejo.codeberg.page/docs/v1.20/admin/actions/#configuration).
+Make sure to specify at least one label so that workflows can find the runner.
+
+Default runner config:
+
+```yaml
+forgejo_runner:
+__config:
+____runner:
+______labels:
+________- docker:docker://node:16-bullseye
+```
+
+| Name                                    | Description                                                                                | Value              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------ |
+| `forgejo_runner.config`                 | contents of runner's config.yaml                                                           | `{}`               |
+| `forgejo_runner.enabled`                | Enable automatic deployment of a runner                                                    | `false`            |
+| `forgejo_runner.image.registry`         | Image registry, e.g. gcr.io,docker.io                                                      | `code.forgejo.org` |
+| `forgejo_runner.image.repository`       | Image to start for this pod                                                                | `forgejo/runner`   |
+| `forgejo_runner.image.tag`              | Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions). | `3.5.1`            |
+| `forgejo_runner.image.pullPolicy`       | Overrides the pull policy set globally for actions runners                                 | `IfNotPresent`     |
+| `forgejo_runner.registrationSecretName` | Name of secret containing the registration secret. If unset, the chart will create one     | `nil`              |
+| `forgejo_runner.replicas`               | Number of replicas to automatically deploy                                                 | `1`                |
 
 ### Redis&reg; Cluster
 

@@ -67,9 +67,9 @@ Create image name and tag used by the deployment.
 Create image name and tag used by the actions runner.
 */}}
 {{- define "gitea.actions-image" -}}
-{{- $registry := .Values.gitea.actions.runner.image.registry | default (.Values.global.imageRegistry | default .Values.image.registry) -}}
-{{- $name := .Values.gitea.actions.runner.image.repository -}}
-{{- $tag := .Values.gitea.actions.runner.image.tag -}}
+{{- $registry := .Values.forgejo_runner.image.registry | default (.Values.global.imageRegistry | default .Values.image.registry) -}}
+{{- $name := .Values.forgejo_runner.image.repository -}}
+{{- $tag := .Values.forgejo_runner.image.tag -}}
 {{- if $registry -}}
   {{- printf "%s/%s:%s" $registry $name $tag -}}
 {{- else -}}
@@ -125,19 +125,19 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{/*
 Actions runner labels
 */}}
-{{- define "gitea.actions.runner.labels" -}}
+{{- define "forgejo_runner.labels" -}}
 helm.sh/chart: {{ include "gitea.chart" . }}
 app: actions-runner
-{{ include "gitea.actions.runner.selectorLabels" . }}
-app.kubernetes.io/version: {{ .Values.gitea.actions.runner.image.tag | quote }}
-version: {{ .Values.gitea.actions.runner.image.tag | quote }}
+{{ include "forgejo_runner.selectorLabels" . }}
+app.kubernetes.io/version: {{ .Values.forgejo_runner.image.tag | quote }}
+version: {{ .Values.forgejo_runner.image.tag | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
 {{/*
 Actions runner selector labels
 */}}
-{{- define "gitea.actions.runner.selectorLabels" -}}
+{{- define "forgejo_runner.selectorLabels" -}}
 app.kubernetes.io/name: actions-runner
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}

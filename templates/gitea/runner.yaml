@@ -1,20 +1,20 @@
-{{- if .Values.gitea.actions.runner.enabled -}}
+{{- if .Values.forgejo_runner.enabled -}}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: {{ include "gitea.fullname" . }}-runner
   labels:
-    {{- include "gitea.actions.runner.labels" . | nindent 4 }}
+    {{- include "forgejo_runner.labels" . | nindent 4 }}
 spec:
-  replicas: {{ .Values.gitea.actions.runner.replicas }}
+  replicas: {{ .Values.forgejo_runner.replicas }}
   selector:
     matchLabels:
-      {{- include "gitea.actions.runner.selectorLabels" . | nindent 6 }}
+      {{- include "forgejo_runner.selectorLabels" . | nindent 6 }}
   serviceName: {{ include "gitea.fullname" . }}-runner
   template:
     metadata:
       labels:
-        {{- include "gitea.actions.runner.labels" . | nindent 8 }}
+        {{- include "forgejo_runner.labels" . | nindent 8 }}
     spec:
       {{- if .Values.schedulerName }}
       schedulerName: "{{ .Values.schedulerName }}"
@@ -28,7 +28,7 @@ spec:
       initContainers:
         - name: configure-runner
           image: "{{ include "gitea.actions-image" . }}"
-          imagePullPolicy: {{ default .Values.image.pullPolicy .Values.gitea.actions.runner.image.pullPolicy }}
+          imagePullPolicy: {{ default .Values.image.pullPolicy .Values.forgejo_runner.image.pullPolicy }}
           command: [ "forgejo-runner" ]
           args:
             - "create-runner-file"
@@ -45,7 +45,7 @@ spec:
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ include "gitea.actions-image" . }}"
-          imagePullPolicy: {{ default .Values.image.pullPolicy .Values.gitea.actions.runner.image.pullPolicy }}
+          imagePullPolicy: {{ default .Values.image.pullPolicy .Values.forgejo_runner.image.pullPolicy }}
           env:
             - name: DOCKER_HOST
               value: tcp://localhost:2376
