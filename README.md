@@ -1122,14 +1122,14 @@ blocks, while the keys themselves remain in all caps.
 
 The chart can deploy an [Actions Runner](https://forgejo.org/docs/latest/admin/actions/#forgejo-runner).
 
-The **Runner Configuration** `forgejo_runner.config` is simply the contents of the
+The **Runner Configuration** `forgejo.runner.config` is simply the contents of the
 [runner config file](https://forgejo.codeberg.page/docs/v1.20/admin/actions/#configuration).
 Make sure to specify at least one label so that workflows can find the runner.
 
 Default runner config:
 
 ```yaml
-forgejo_runner:
+forgejo.runner:
 __config:
 ____runner:
 ______labels:
@@ -1138,14 +1138,14 @@ ________- docker:docker://node:16-bullseye
 
 | Name                                    | Description                                                                                | Value              |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------ |
-| `forgejo_runner.config`                 | contents of runner's config.yaml                                                           | `{}`               |
-| `forgejo_runner.enabled`                | Enable automatic deployment of a runner                                                    | `false`            |
-| `forgejo_runner.image.registry`         | Image registry, e.g. gcr.io,docker.io                                                      | `code.forgejo.org` |
-| `forgejo_runner.image.repository`       | Image to start for this pod                                                                | `forgejo/runner`   |
-| `forgejo_runner.image.tag`              | Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions). | `3.5.1`            |
-| `forgejo_runner.image.pullPolicy`       | Overrides the pull policy set globally for actions runners                                 | `IfNotPresent`     |
-| `forgejo_runner.registrationSecretName` | Name of secret containing the registration secret. If unset, the chart will create one     | `nil`              |
-| `forgejo_runner.replicas`               | Number of replicas to automatically deploy                                                 | `1`                |
+| `forgejo.runner.config`                 | contents of runner's config.yaml                                                           | `{}`               |
+| `forgejo.runner.enabled`                | Enable automatic deployment of a runner                                                    | `false`            |
+| `forgejo.runner.image.registry`         | Image registry, e.g. gcr.io,docker.io                                                      | `code.forgejo.org` |
+| `forgejo.runner.image.repository`       | Image to start for this pod                                                                | `forgejo/runner`   |
+| `forgejo.runner.image.tag`              | Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions). | `3.5.1`            |
+| `forgejo.runner.image.pullPolicy`       | Overrides the pull policy set globally for actions runners                                 | `IfNotPresent`     |
+| `forgejo.runner.registrationSecretName` | Name of secret containing the registration secret. If unset, the chart will create one     | `nil`              |
+| `forgejo.runner.replicas`               | Number of replicas to automatically deploy                                                 | `1`                |
 
 ### Redis&reg; Cluster
 

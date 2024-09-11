@@ -635,41 +635,42 @@ gitea:
 ## @section Forgejo Runner
 ## @descriptionStart The chart can deploy an [Actions Runner](https://forgejo.org/docs/latest/admin/actions/#forgejo-runner).
 ##
-## The **Runner Configuration** `forgejo_runner.config` is simply the contents of the
+## The **Runner Configuration** `forgejo.runner.config` is simply the contents of the
 ## [runner config file](https://forgejo.codeberg.page/docs/v1.20/admin/actions/#configuration).
 ## Make sure to specify at least one label so that workflows can find the runner.
 ##
 ##  Default runner config:
 ##
 ## ```yaml
-## forgejo_runner:
+## forgejo.runner:
 ## __config:
 ## ____runner:
 ## ______labels:
 ## ________- docker:docker://node:16-bullseye
 ## ```
 ## @descriptionEnd
-## @param forgejo_runner.config [object] contents of runner's config.yaml
-## @param forgejo_runner.enabled Enable automatic deployment of a runner
-## @param forgejo_runner.image.registry Image registry, e.g. gcr.io,docker.io
-## @param forgejo_runner.image.repository Image to start for this pod
-## @param forgejo_runner.image.tag Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions).
-## @param forgejo_runner.image.pullPolicy Overrides the pull policy set globally for actions runners
-## @param forgejo_runner.registrationSecretName Name of secret containing the registration secret. If unset, the chart will create one
-## @param forgejo_runner.replicas Number of replicas to automatically deploy
-forgejo_runner:
-  enabled: false
-  config:
-    runner:
-      labels:
-        - docker:docker://node:16-bullseye
-  image:
-    registry: code.forgejo.org
-    repository: forgejo/runner
-    tag: 3.5.1
-    pullPolicy: IfNotPresent
-  registrationSecretName: ~
-  replicas: 1
+## @param forgejo.runner.config [object] contents of runner's config.yaml
+## @param forgejo.runner.enabled Enable automatic deployment of a runner
+## @param forgejo.runner.image.registry Image registry, e.g. gcr.io,docker.io
+## @param forgejo.runner.image.repository Image to start for this pod
+## @param forgejo.runner.image.tag Visit: [Image tag](https://code.forgejo.org/forgejo/-/packages/container/runner/versions).
+## @param forgejo.runner.image.pullPolicy Overrides the pull policy set globally for actions runners
+## @param forgejo.runner.registrationSecretName Name of secret containing the registration secret. If unset, the chart will create one
+## @param forgejo.runner.replicas Number of replicas to automatically deploy
+forgejo:
+  runner:
+    enabled: false
+    config:
+      runner:
+        labels:
+          - docker:docker://node:16-bullseye
+    image:
+      registry: code.forgejo.org
+      repository: forgejo/runner
+      tag: 3.5.1
+      pullPolicy: IfNotPresent
+    registrationSecretName: ~
+    replicas: 1
 
 ## @section Redis&reg; Cluster
 ## @descriptionStart
