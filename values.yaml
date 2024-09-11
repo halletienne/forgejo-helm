@@ -646,7 +646,7 @@ gitea:
 ## __config:
 ## ____runner:
 ## ______labels:
-## ________- docker:docker://node:16-bullseye
+## ________- docker:docker://node:20-bookworm
 ## ```
 ## @descriptionEnd
 ## @param forgejo.runner.config [object] contents of runner's config.yaml
@@ -663,7 +663,7 @@ forgejo:
     config:
       runner:
         labels:
-          - docker:docker://node:16-bullseye
+          - docker:docker://node:20-bookworm
     image:
       registry: code.forgejo.org
       repository: forgejo/runner
