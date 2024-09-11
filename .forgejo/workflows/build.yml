@@ -82,7 +82,7 @@ jobs:
     strategy:
       matrix:
         k3s:
-          - v1.28.13+k3s1 # renovate: k3s
+          - v1.31.0+k3s1 # renovate: k3s
           - v1.31.0+k3s1 # renovate: k3s
 
     steps:
