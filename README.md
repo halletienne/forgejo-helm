@@ -1126,16 +1126,6 @@ The **Runner Configuration** `forgejo.runner.config` is simply the contents of t
 [runner config file](https://forgejo.codeberg.page/docs/v1.20/admin/actions/#configuration).
 Make sure to specify at least one label so that workflows can find the runner.
 
-Default runner config:
-
-```yaml
-forgejo.runner:
-__config:
-____runner:
-______labels:
-________- docker:docker://node:16-bullseye
-```
-
 | Name                                    | Description                                                                                | Value              |
 | --------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------ |
 | `forgejo.runner.config`                 | contents of runner's config.yaml                                                           | `{}`               |
