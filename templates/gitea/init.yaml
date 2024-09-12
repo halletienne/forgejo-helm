@@ -224,7 +224,7 @@ stringData:
     configure_oauth
 
     echo '==== END GITEA CONFIGURATION ===='
-
+  {{ if and .Values.gitea.actions.enabled .Values.forgejo.runner.enabled}}
   add_runner_secret.sh: |-
     #!/usr/bin/env bash
 
@@ -235,3 +235,4 @@ stringData:
     forgejo forgejo-cli actions register --name "{{ include "gitea.fullname" . }}-runner" --secret "${RUNNER_SECRET}"
 
     echo '==== END ADD RUNNER SECRET ===='
+  {{ end }}

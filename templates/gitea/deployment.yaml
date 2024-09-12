@@ -261,6 +261,7 @@ spec:
             {{- include "gitea.init-additional-mounts" . | nindent 12 }}
           resources:
             {{- toYaml .Values.initContainers.resources | nindent 12 }}
+        {{ if and .Values.gitea.actions.enabled .Values.forgejo.runner.enabled}}
         - name: add-runner-secret
           image: "{{ include "gitea.image" . }}"
           command: ["/usr/sbin/add_runner_secret.sh"]
@@ -303,6 +304,7 @@ spec:
             {{- include "gitea.init-additional-mounts" . | nindent 12 }}
           resources:
             {{- toYaml .Values.initContainers.resources | nindent 12 }}
+        {{ end }}
       terminationGracePeriodSeconds: {{ .Values.deployment.terminationGracePeriodSeconds }}
       containers:
         - name: {{ .Chart.Name }}

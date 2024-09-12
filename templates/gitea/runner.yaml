@@ -1,4 +1,4 @@
-{{- if .Values.forgejo.runner.enabled -}}
+{{- if and .Values.gitea.actions.enabled .Values.forgejo.runner.enabled -}}
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
