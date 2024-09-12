@@ -323,9 +323,6 @@ https
   {{- if not (hasKey .Values.gitea.config.metrics "ENABLED") -}}
     {{- $_ := set .Values.gitea.config.metrics "ENABLED" .Values.gitea.metrics.enabled -}}
   {{- end -}}
-  {{- if not (hasKey .Values.gitea.config.actions "ENABLED") -}}
-    {{- $_ := set .Values.gitea.config.actions "ENABLED" .Values.gitea.actions.enabled -}}
-  {{- end -}}
   {{- /* redis queue */ -}}
   {{- if or ((index .Values "redis-cluster").enabled) ((index .Values "redis").enabled) -}}
     {{- $_ := set .Values.gitea.config.queue "TYPE" "redis" -}}
