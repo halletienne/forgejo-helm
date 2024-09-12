@@ -10,6 +10,8 @@ persistence:
 
 gitea:
   config:
+    actions:
+      enabled: true
     database:
       DB_TYPE: postgres
     session:
@@ -25,5 +27,3 @@ gitea:
 forgejo:
   runner:
     enabled: true
-    image:
-      tag: latest
