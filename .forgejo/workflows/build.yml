@@ -83,7 +83,7 @@ jobs:
       matrix:
         k3s:
           # oldest supported version
-          - v1.28.15+k3s1 # renovate: k3s
+          - v1.30.6+k3s1 # renovate: k3s
           # stable version
           - v1.30.6+k3s1 # renovate: k3s
           # newest version
