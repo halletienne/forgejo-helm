@@ -8,11 +8,11 @@ dependencies:
 - name: postgresql-ha
   repository: oci://ghcr.io/visualon/bitnamicharts
   version: 15.3.15
-- name: redis-cluster
+- name: valkey-cluster
   repository: oci://ghcr.io/visualon/bitnamicharts
-  version: 11.5.3
-- name: redis
-  repository: oci://ghcr.io/visualon/bitnamicharts
-  version: 20.13.2
-digest: sha256:322312a47c81af9c76726dda4a1806acd1e5f0a537838dab715726e080099c5f
-generated: "2025-04-28T00:01:20.243375801Z"
+  version: 3.0.3
+- name: valkey
+  repository: oci://registry-1.docker.io/bitnamicharts
+  version: 3.0.2
+digest: sha256:7a836a3077615ed1aa342b7022750ec823eb0a54ca2aa25edad164f06409b66f
+generated: "2025-01-19T13:47:25.987044042+08:00"
