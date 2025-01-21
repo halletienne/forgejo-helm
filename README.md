@@ -1145,23 +1145,25 @@ blocks, while the keys themselves remain in all caps.
 
 Valkey cluster and [Valkey](#valkey) cannot be enabled at the same time.
 
-| Name                              | Description                                   | Value   |
-| --------------------------------- | --------------------------------------------- | ------- |
-| `valkey-cluster.enabled`          | Enable valkey cluster                         | `true`  |
-| `valkey-cluster.usePassword`      | Whether to use password authentication        | `false` |
-| `valkey-cluster.cluster.nodes`    | Number of valkey cluster master nodes         | `3`     |
-| `valkey-cluster.cluster.replicas` | Number of valkey cluster master node replicas | `0`     |
+| Name                                  | Description                                   | Value   |
+| ------------------------------------- | --------------------------------------------- | ------- |
+| `valkey-cluster.enabled`              | Enable valkey cluster                         | `true`  |
+| `valkey-cluster.usePassword`          | Whether to use password authentication        | `false` |
+| `valkey-cluster.cluster.nodes`        | Number of valkey cluster master nodes         | `3`     |
+| `valkey-cluster.cluster.replicas`     | Number of valkey cluster master node replicas | `0`     |
+| `valkey-cluster.service.ports.valkey` | Port of Valkey service                        | `6379`  |
 
 ### valkey
 
 Valkey and [Valkey cluster](#valkey-cluster) cannot be enabled at the same time.
 
-| Name                            | Description                                 | Value        |
-| ------------------------------- | ------------------------------------------- | ------------ |
-| `valkey.enabled`                | Enable valkey standalone or replicated      | `false`      |
-| `valkey.architecture`           | Whether to use standalone or replication    | `standalone` |
-| `valkey.global.valkey.password` | Required password                           | `changeme`   |
-| `valkey.master.count`           | Number of Valkey master instances to deploy | `1`          |
+| Name                                 | Description                                 | Value        |
+| ------------------------------------ | ------------------------------------------- | ------------ |
+| `valkey.enabled`                     | Enable valkey standalone or replicated      | `false`      |
+| `valkey.architecture`                | Whether to use standalone or replication    | `standalone` |
+| `valkey.global.valkey.password`      | Required password                           | `changeme`   |
+| `valkey.master.count`                | Number of Valkey master instances to deploy | `1`          |
+| `valkey.master.service.ports.valkey` | Port of Valkey service                      | `6379`       |
 
 ### PostgreSQL HA
 
@@ -1259,3 +1261,4 @@ The Forgejo docker image is pulled from `code.forgejo.org` instead of `codeberg.
 
 You need Forgejo v7+ to use this Helm Chart version.
 Use the v5 Helm Chart for Forgejo v1.21.
+
