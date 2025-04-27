@@ -698,6 +698,7 @@ valkey-cluster:
   cluster:
     nodes: 3 # default: 6
     replicas: 0 # default: 1
+  usePasswordFiles: false
   service:
     ports:
       valkey: 6379

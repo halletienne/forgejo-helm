@@ -14,5 +14,5 @@ dependencies:
 - name: valkey
   repository: oci://registry-1.docker.io/bitnamicharts
   version: 3.0.2
-digest: sha256:7a836a3077615ed1aa342b7022750ec823eb0a54ca2aa25edad164f06409b66f
-generated: "2025-01-19T13:47:25.987044042+08:00"
+digest: sha256:20f15051f0055582f80f652d7203ae36bcff630bd4bf11553ebe3ff572fa820b
+generated: "2025-04-27T15:31:25.976263655+08:00"
