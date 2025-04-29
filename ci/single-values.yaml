@@ -1,10 +1,7 @@
-valkey-cluster:
+redis-cluster:
   enabled: false
 postgresql-ha:
   enabled: false
-
-valkey:
-  enabled: true
 
 postgresql:
   enabled: true
