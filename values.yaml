@@ -707,7 +707,7 @@ valkey-cluster:
     ports:
       valkey: 6379
 
-## @section valkey
+## @section Valkey
 ## @param valkey.enabled Enable valkey standalone or replicated
 ## @param valkey.architecture Whether to use standalone or replication
 ## @param valkey.auth.enabled Whether to enable Valkey authentication
