@@ -692,7 +692,7 @@ gitea:
 ## @descriptionEnd
 ## @param valkey-cluster.enabled Enable valkey cluster
 ## @param valkey-cluster.usePassword Whether to use password authentication
-## @param valkey-cluster.usePasswordFiles Temporary to fix https://github.com/bitnami/charts/pull/33239
+## @param valkey-cluster.usePasswordFiles Temporary to fix [issue with usePassword](https://github.com/bitnami/charts/pull/33239)
 ## @param valkey-cluster.cluster.nodes Number of valkey cluster master nodes
 ## @param valkey-cluster.cluster.replicas Number of valkey cluster master node replicas
 ## @param valkey-cluster.service.ports.valkey Port of Valkey service

@@ -1150,14 +1150,14 @@ Valkey cluster and [Valkey](#valkey) cannot be enabled at the same time.
 ⚠️ The valkey charts do not work well with special characters in the password (<https://gitea.com/gitea/helm-chart/issues/690>).
 Consider omitting such or open an issue in the Bitnami repo and let us know once this got fixed.
 
-| Name                                  | Description                                                     | Value   |
-| ------------------------------------- | --------------------------------------------------------------- | ------- |
-| `valkey-cluster.enabled`              | Enable valkey cluster                                           | `true`  |
-| `valkey-cluster.usePassword`          | Whether to use password authentication                          | `false` |
-| `valkey-cluster.usePasswordFiles`     | Temporary to fix <https://github.com/bitnami/charts/pull/33239> | `false` |
-| `valkey-cluster.cluster.nodes`        | Number of valkey cluster master nodes                           | `3`     |
-| `valkey-cluster.cluster.replicas`     | Number of valkey cluster master node replicas                   | `0`     |
-| `valkey-cluster.service.ports.valkey` | Port of Valkey service                                          | `6379`  |
+| Name                                  | Description                                                                             | Value   |
+| ------------------------------------- | --------------------------------------------------------------------------------------- | ------- |
+| `valkey-cluster.enabled`              | Enable valkey cluster                                                                   | `true`  |
+| `valkey-cluster.usePassword`          | Whether to use password authentication                                                  | `false` |
+| `valkey-cluster.usePasswordFiles`     | Temporary to fix [issue with usePassword](https://github.com/bitnami/charts/pull/33239) | `false` |
+| `valkey-cluster.cluster.nodes`        | Number of valkey cluster master nodes                                                   | `3`     |
+| `valkey-cluster.cluster.replicas`     | Number of valkey cluster master node replicas                                           | `0`     |
+| `valkey-cluster.service.ports.valkey` | Port of Valkey service                                                                  | `6379`  |
 
 ### Valkey
 
