@@ -9,10 +9,10 @@ dependencies:
   repository: oci://ghcr.io/visualon/bitnamicharts
   version: 15.3.15
 - name: valkey-cluster
-  repository: oci://ghcr.io/visualon/bitnamicharts
+  repository: oci://registry-1.docker.io/bitnamicharts
   version: 3.0.3
 - name: valkey
   repository: oci://registry-1.docker.io/bitnamicharts
   version: 3.0.2
-digest: sha256:20f15051f0055582f80f652d7203ae36bcff630bd4bf11553ebe3ff572fa820b
-generated: "2025-04-27T15:31:25.976263655+08:00"
+digest: sha256:3c84f14502df8913647550bd179a70273bfd119a0f44b77d0d7bf54ce3bae4f7
+generated: "2025-04-29T13:00:49.86121007+08:00"
