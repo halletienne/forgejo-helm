@@ -3,7 +3,7 @@ release:
   name: gitea-unittests
   namespace: testing
 tests:
-  - it: "queue is configured correctly for valkey-cluster"
+  - it: 'queue is configured correctly for valkey-cluster'
     template: templates/gitea/config.yaml
     set:
       valkey-cluster:
@@ -18,7 +18,7 @@ tests:
             CONN_STR=redis+cluster://:@gitea-unittests-valkey-cluster-headless.testing.svc.cluster.local:6379/0?pool_size=100&idle_timeout=180s&
             TYPE=redis
 
-  - it: "queue is configured correctly for valkey"
+  - it: 'queue is configured correctly for valkey'
     template: templates/gitea/config.yaml
     set:
       valkey-cluster:
@@ -33,7 +33,7 @@ tests:
             CONN_STR=redis://:changeme@gitea-unittests-valkey-headless.testing.svc.cluster.local:6379/0?pool_size=100&idle_timeout=180s&
             TYPE=redis
 
-  - it: "queue is configured correctly for 'levelDB' when valkey (and valkey-cluster) is disabled"
+  - it: 'queue is configured correctly for 'levelDB' when valkey (and valkey-cluster) is disabled'
     template: templates/gitea/config.yaml
     set:
       valkey-cluster:
@@ -48,7 +48,7 @@ tests:
             CONN_STR=
             TYPE=level
 
-  - it: "queue can be customized when valkey (and valkey-cluster) are disabled"
+  - it: 'queue can be customized when valkey (and valkey-cluster) are disabled'
     template: templates/gitea/config.yaml
     set:
       valkey-cluster:

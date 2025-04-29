@@ -101,8 +101,8 @@ These dependencies are enabled by default:
 
 Alternatively, the following non-HA replacements are available:
 
-- PostgreSQL ([Bitnami PostgreSQL](<Postgresql](https://github.com/bitnami/charts/blob/main/bitnami/postgresql/Chart.yaml)>))
-- Valkey ([Bitnami Valkey](<Valkey](https://github.com/bitnami/charts/blob/main/bitnami/valkey/Chart.yaml)>))
+- PostgreSQL ([Bitnami PostgreSQL](https://github.com/bitnami/charts/blob/main/bitnami/postgresql/Chart.yaml))
+- Valkey ([Bitnami Valkey](https://github.com/bitnami/charts/blob/main/bitnami/valkey/Chart.yaml)))
 
 ### Dependency Versioning
 
@@ -1142,7 +1142,10 @@ blocks, while the keys themselves remain in all caps.
 | `gitea.startupProbe.successThreshold`    | Success threshold for startup probe             | `1`     |
 | `gitea.startupProbe.failureThreshold`    | Failure threshold for startup probe             | `10`    |
 
-### valkey-cluster
+### Valkey Cluster
+
+Valkey Cluster is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/valkey-cluster) if enabled in the values.
+Full configuration options are available on their website.
 
 Valkey cluster and [Valkey](#valkey) cannot be enabled at the same time.
 
@@ -1154,7 +1157,10 @@ Valkey cluster and [Valkey](#valkey) cannot be enabled at the same time.
 | `valkey-cluster.cluster.replicas`     | Number of valkey cluster master node replicas | `0`     |
 | `valkey-cluster.service.ports.valkey` | Port of Valkey service                        | `6379`  |
 
-### valkey
+### Valkey
+
+Valkey Cluster is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/valkey) if enabled in the values.
+Full configuration options are available on their website.
 
 Valkey and [Valkey cluster](#valkey-cluster) cannot be enabled at the same time.
 
