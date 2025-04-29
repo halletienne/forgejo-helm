@@ -711,6 +711,7 @@ valkey-cluster:
 ## @param valkey.enabled Enable valkey standalone or replicated
 ## @param valkey.architecture Whether to use standalone or replication
 ## @param valkey.auth.enabled Whether to enable Valkey authentication
+## @param valkey.global.valkey.password Valkey password
 ## @descriptionStart
 ## Valkey and [Valkey cluster](#valkey-cluster) cannot be enabled at the same time.
 ## Valkey is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/valkey) if enabled in the values.
@@ -723,6 +724,9 @@ valkey:
   architecture: standalone
   auth:
     enabled: false
+  global:
+    valkey:
+      password: changeme
 
 ## @section PostgreSQL HA
 ## @descriptionStart

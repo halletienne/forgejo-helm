@@ -1159,7 +1159,7 @@ Consider omitting such or open an issue in the Bitnami repo and let us know once
 | `valkey-cluster.cluster.replicas`     | Number of valkey cluster master node replicas                 | `0`     |
 | `valkey-cluster.service.ports.valkey` | Port of Valkey service                                        | `6379`  |
 
-### valkey
+### Valkey
 
 Valkey and [Valkey cluster](#valkey-cluster) cannot be enabled at the same time.
 Valkey is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/valkey) if enabled in the values.
@@ -1167,11 +1167,12 @@ Full configuration options are available on their website.
 ⚠️ The valkey charts do not work well with special characters in the password (<https://gitea.com/gitea/helm-chart/issues/690>).
 Consider omitting such or open an issue in the Bitnami repo and let us know once this got fixed.
 
-| Name                  | Description                              | Value        |
-| --------------------- | ---------------------------------------- | ------------ |
-| `valkey.enabled`      | Enable valkey standalone or replicated   | `false`      |
-| `valkey.architecture` | Whether to use standalone or replication | `standalone` |
-| `valkey.auth.enabled` | Whether to enable Valkey authentication  | `false`      |
+| Name                            | Description                              | Value        |
+| ------------------------------- | ---------------------------------------- | ------------ |
+| `valkey.enabled`                | Enable valkey standalone or replicated   | `false`      |
+| `valkey.architecture`           | Whether to use standalone or replication | `standalone` |
+| `valkey.auth.enabled`           | Whether to enable Valkey authentication  | `false`      |
+| `valkey.global.valkey.password` | Valkey password                          | `changeme`   |
 
 ### PostgreSQL HA
 
