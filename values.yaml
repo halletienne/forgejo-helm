@@ -710,8 +710,6 @@ valkey-cluster:
 ## @param valkey.enabled Enable valkey standalone or replicated
 ## @param valkey.architecture Whether to use standalone or replication
 ## @param valkey.auth.enabled Whether to enable Valkey authentication
-## @param valkey.master.count Number of Valkey master instances to deploy
-## @param valkey.master.service.ports.valkey Port of Valkey service
 ## @descriptionStart
 ## Valkey and [Valkey cluster](#valkey-cluster) cannot be enabled at the same time.
 ## Valkey is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/valkey) if enabled in the values.
@@ -724,11 +722,6 @@ valkey:
   architecture: standalone
   auth:
     enabled: false
-  master:
-    count: 1
-    service:
-      ports:
-        valkey: 6379
 
 ## @section PostgreSQL HA
 ## @descriptionStart
