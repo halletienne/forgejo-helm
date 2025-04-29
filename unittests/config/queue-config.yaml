@@ -33,7 +33,7 @@ tests:
             CONN_STR=redis://:changeme@gitea-unittests-valkey-headless.testing.svc.cluster.local:6379/0?pool_size=100&idle_timeout=180s&
             TYPE=redis
 
-  - it: 'queue is configured correctly for 'levelDB' when valkey (and valkey-cluster) is disabled'
+  - it: 'queue is configured correctly for "levelDB" when valkey (and valkey-cluster) is disabled'
     template: templates/gitea/config.yaml
     set:
       valkey-cluster:
