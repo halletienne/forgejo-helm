@@ -709,7 +709,7 @@ valkey-cluster:
 ## @section valkey
 ## @param valkey.enabled Enable valkey standalone or replicated
 ## @param valkey.architecture Whether to use standalone or replication
-## @param valkey.global.valkey.password Required password
+## @param valkey.auth.enabled Whether to enable Valkey authentication
 ## @param valkey.master.count Number of Valkey master instances to deploy
 ## @param valkey.master.service.ports.valkey Port of Valkey service
 ## @descriptionStart
@@ -722,9 +722,8 @@ valkey-cluster:
 valkey:
   enabled: false
   architecture: standalone
-  global:
-    valkey:
-      password: changeme
+  auth:
+    enabled: false
   master:
     count: 1
     service:
