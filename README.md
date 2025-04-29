@@ -1142,7 +1142,7 @@ blocks, while the keys themselves remain in all caps.
 | `gitea.startupProbe.successThreshold`    | Success threshold for startup probe             | `1`     |
 | `gitea.startupProbe.failureThreshold`    | Failure threshold for startup probe             | `10`    |
 
-### valkey-cluster
+### Valkey Cluster
 
 Valkey Cluster is loaded as a dependency from [Bitnami](https://github.com/bitnami/charts/tree/master/bitnami/valkey-cluster) if enabled in the values.
 Full configuration options are available on their website.
