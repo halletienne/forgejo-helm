@@ -316,7 +316,12 @@ spec:
           {{- end }}
           {{- if .Values.gitea.readinessProbe.enabled }}
           readinessProbe:
-            {{- toYaml (omit .Values.gitea.readinessProbe "enabled") | nindent 12 }}
+            {{- $probe := omit .Values.gitea.readinessProbe "enabled" }}
+            {{- if $probe.httpGet }}
+            {{- $scheme := upper (dig "config" "server" "PROTOCOL" "http" .Values.gitea) }}
+            {{- $_ := set $probe.httpGet "scheme" $scheme }}
+            {{- end }}
+            {{- toYaml $probe | nindent 12 }}
           {{- end }}
           {{- if .Values.gitea.startupProbe.enabled }}
           startupProbe:
