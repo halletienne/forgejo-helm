@@ -3,7 +3,7 @@ release:
   name: gitea-unittests
   namespace: testing
 templates:
-  - templates/gitea/httpRoute.yml
+  - templates/gitea/httpRoute.yaml
 tests:
   - it: basic httproute configuration
     set:
