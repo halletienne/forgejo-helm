@@ -16,7 +16,7 @@ tests:
       httpRoute.matches:
         path:
           type: PathPrefix
-          value: "/"
+          value: '/'
     asserts:
       - isKind:
           of: HTTPRoute
@@ -34,7 +34,7 @@ tests:
           value: PathPrefix
       - equal:
           path: spec.rules[0].matches[0].path.value
-          value: "/"
+          value: '/'
       - equal:
           path: spec.rules[0].backendRefs[0].port
           value: 3000
@@ -50,7 +50,7 @@ tests:
           requestHeaderModifier:
             set:
               - name: X-Forwarded-Proto
-                value: "https"
+                value: https
     asserts:
       - isKind:
           of: HTTPRoute

@@ -213,7 +213,7 @@ httpRoute:
   #   requestHeaderModifier:
   #     set:
   #       - name: X-Forwarded-Proto
-  #         value: "https"
+  #         value: https
 
 ## @section Route
 ## @param route.enabled Enable route
