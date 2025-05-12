@@ -10,9 +10,9 @@ dependencies:
   version: 15.3.17
 - name: redis-cluster
   repository: oci://ghcr.io/visualon/bitnamicharts
-  version: 11.5.4
+  version: 12.0.1
 - name: redis
   repository: oci://ghcr.io/visualon/bitnamicharts
   version: 20.13.4
-digest: sha256:ddf4d5b06ef4ea4844b1012a4b033ba3afd8be48954e96c9f7ef5331e780cdae
-generated: "2025-05-12T00:01:20.468247017Z"
+digest: sha256:e6fdd265f9fbb3caca9861b8f566cab44aff3b7d9edf6822908f8590552225b3
+generated: "2025-05-12T00:31:54.920527986Z"
