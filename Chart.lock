@@ -13,6 +13,6 @@ dependencies:
   version: 11.5.4
 - name: redis
   repository: oci://ghcr.io/visualon/bitnamicharts
-  version: 20.13.4
-digest: sha256:ddf4d5b06ef4ea4844b1012a4b033ba3afd8be48954e96c9f7ef5331e780cdae
-generated: "2025-05-12T00:01:20.468247017Z"
+  version: 21.0.2
+digest: sha256:48b67a37cb50efe6a3686e7d8d66200136112844bf8ebd30c2a35f7c88add3b6
+generated: "2025-05-12T00:31:48.07255963Z"
