@@ -20,6 +20,7 @@
     - [User defined environment variables in app.ini](#user-defined-environment-variables-in-appini)
   - [External Database](#external-database)
   - [Ports and external url](#ports-and-external-url)
+  - [Enabling HTTPS](#enabling-https)
   - [SSH and Ingress](#ssh-and-ingress)
   - [SSH on crio based kubernetes cluster](#ssh-on-crio-based-kubernetes-cluster)
   - [Cache](#cache)
@@ -448,6 +449,36 @@ service:
 This helm chart automatically configures the clone urls to use the correct ports.
 You can change these ports by hand using the `gitea.config` dict.
 However you should know what you're doing.
+
+### Enabling HTTPS
+
+HTTPS is disabled by default, which means passwords, tokens, cookies, and everything is sent un-encrypted over the network for everyone to see.
+In order to enable HTTPS you will need a private key, and a certificate.
+With [certbot](https://certbot.eff.org/), you can obtain and renew SSL certificates for free from [Let's Encrypt](https://letsencrypt.org/).
+You can also generate a self-signed certificate with OpenSSL as explained [here](https://www.baeldung.com/openssl-self-signed-cert).
+
+The example below assumes that a NFS server is exporting a `/export/certificates/` directory containing the key and certificate.
+From this exported directory, a volume is created in Kubernetes with `extraVolumes`, and that volume is mounted in the container with `extraContainerVolumeMounts`.
+
+```yaml
+gitea:
+  config:
+    server:
+      DOMAIN: git.example.com
+      ROOT_URL: https://git.example.com
+      PROTOCOL: https
+      CERT_FILE: /path/to/certs/fullchain.pem
+      KEY_FILE: /path/to/certs/privkey.pem
+extraVolumes:
+  - name: certs-vol
+    nfs:
+      server: nfs.example.com
+      path: /export/certificates
+extraContainerVolumeMounts:
+  - mountPath: /path/to/certs
+    name: certs-vol
+    readOnly: true
+```
 
 ### SSH and Ingress
 
