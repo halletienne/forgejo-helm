@@ -1,6 +1,7 @@
 # High Availability
 
-> [!WARNING} Forgejo is not HA-ready yet.
+> [!WARNING]
+> Forgejo is not HA-ready yet.
 > This means that important processes (queue, cron, cache) do not use an active leader-follower logic.
 > When Forgejo is run in HA with multiple deployments sharing the same database and storage, race conditions and duplicate > executions are likely to happen.
 > We won't stop you from trying it out, but have warned you about potential consequences, which are hard to debug.
@@ -9,7 +10,8 @@ All components (in-memory DB, volume/asset storage, code indexer) used by Forgej
 You are responsible for deploying these alongside Forgejo and connecting them accordingly.
 The following document explains how to achieve this for all individual components.
 
-> [!NOTE] With v14 of the Chart, the built-in HA-subcharts have been removed, to protect against optimistic HA-deployment approaches.
+> [!NOTE]
+> With v14 of the Chart, the built-in HA-subcharts have been removed, to protect against optimistic HA-deployment approaches.
 
 ## Requirements for HA
 
@@ -31,7 +33,8 @@ The default code indexer `bleve` is not able to allow multiple connections and h
 Alternatives are `elasticsearch` and `meilisearch`.
 Unless you have an existing `elasticsearch` cluster, we recommend using `meilisearch` as it is faster and requires way less resources.
 
-> [!NOTE] `meilisearch` only supports the `ISSUE_INDEXER` and not the `REPO_INDEXER` (which is responsible for code search) (yet) ([tracking issue](https://codeberg.org/forgejo/forgejo/issues/8302)).
+> [!NOTE]
+> `meilisearch` only supports the `ISSUE_INDEXER` and not the `REPO_INDEXER` (which is responsible for code search) (yet) ([tracking issue](https://codeberg.org/forgejo/forgejo/issues/8302)).
 > This means that the `REPO_INDEXER` must be disabled for a HA setup right now.
 > An alternative to the two options above for the `ISSUE_INDEXER` is `"db"`, however we recommend to just go with `meilisearch` in this case and to not bother the DB with such indexing tasks.
 
@@ -77,7 +80,8 @@ By default the chart provisions a single RWO volume to store everything (repos, 
 This volume cannot be mounted by multiple pods.
 Hence, a RWX volume is required.
 
-> [!NOTE] Double-check that the file permissions are set correctly on the RWX volume!
+> [!NOTE]
+> Double-check that the file permissions are set correctly on the RWX volume!
 > That is everything should be owned by the `git` user which usually has `uid=1000` and `gid=1000`.
 
 To use `minio` (i.e. self-hosted S3) you need to deploy and configure an external `minio` instance yourself and explicitly define the `STORAGE_TYPE` values as shown below.
