@@ -96,7 +96,7 @@ jobs:
           # stable version
           - v1.32.9+k3s1 # renovate: k3s
           # newest version
-          - v1.33.5+k3s1 # renovate: k3s
+          - v1.34.1+k3s1 # renovate: k3s
 
     steps:
       - run: cat /etc/os-release
