@@ -796,8 +796,11 @@ image:
   digest: sha256:f597c14a403c2fdee9a62dae8bae29d6442f7b2cc85872cc9bb535a24cb1630e
 ```
 
-If `.Values.image.rootless: true` (the default), then change `.Values.image.tag` to be suffixed with `-rootless`, e.g., `1.20.2-0-rootless`. Otherwise, renovate will bump to the digest of the root image.
-If a digest is present Kubernetes will **always** pull by digest instead of tag!
+As Renovate uses the provided `tag` to fetch the image and update the `digest`, it will always update to the digest of `code.forgejo.org/forgejo/forgejo:1.20.2-0`.
+
+If `.Values.image.rootless: true` (the default), the helm chart will append `-rootless` to the tag, but Renovate has no knowledge of this behavior. The result is that Renovate sets the digest to the normal, "rootfull", image, and because Kubernetes **always** pulls by digest if provided, the deployment will start the "rootfull" image instead of the desired rootless image!
+
+To fix this, change `.Values.image.tag` to be suffixed with `-rootless`, e.g., `tag: 1.20.2-0-rootless`.
 
 By default Renovate adds digest after the `tag`.
 To comply with the Forgejo helm chart definition of the digest parameter, a "customManagers" definition is required:
