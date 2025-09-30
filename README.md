@@ -28,7 +28,7 @@
 - [Metrics and profiling](#metrics-and-profiling)
 - [Pod annotations](#pod-annotations)
 - [Themes](#themes)
-- [Renovate](#renovate)
+- [Using Renovate](#renovate)
 - [Parameters](#parameters)
   - [Global](#global)
   - [strategy](#strategy)
@@ -783,26 +783,26 @@ or natively via `kubectl`:
 kubectl create secret generic forgejo-themes --from-file={{FULL-PATH-TO-CSS}} --namespace forgejo
 ```
 
-## Renovate
+## Using Renovate
 
-To be able to use a digest value which is automatically updated by `Renovate` a [customManager](https://docs.renovatebot.com/modules/manager/regex/) is required.
+Care must be taken when using [`renovate`](https://github.com/renovatebot/renovate) in combination with the `image.digest` field.
+A [custom "regex" Manager](https://docs.renovatebot.com/modules/manager/regex/) is required to reference the correct underlying image reference.
+By default, the tag of the rootful image is fetched. This does not play well with `image.rootless: true` (the default), i.e. renovate fetches the tag of a different images than the one actually in use!
+This will result in the rooless image being pulled behind the scences, even though `image.rootless: true` is set.
+
 Here's an examplary `values.yml` definition which makes use of a digest:
 
 ```yaml
 image:
   registry: code.forgejo.org
   repository: forgejo/forgejo
-  tag: 1.20.2-0
+  tag: <tag>
   digest: sha256:f597c14a403c2fdee9a62dae8bae29d6442f7b2cc85872cc9bb535a24cb1630e
 ```
 
-As Renovate uses the provided `tag` to fetch the image and update the `digest`, it will always update to the digest of `code.forgejo.org/forgejo/forgejo:1.20.2-0`.
+To account for this circumstance, `.Values.image.tag` should be expliclity suffixed with `-rootless`, e.g., `tag: <tag>-rootless`.
 
-If `.Values.image.rootless: true` (the default), the helm chart will append `-rootless` to the tag, but Renovate has no knowledge of this behavior. The result is that Renovate sets the digest to the normal, "rootfull", image, and because Kubernetes **always** pulls by digest if provided, the deployment will start the "rootfull" image instead of the desired rootless image!
-
-To fix this, change `.Values.image.tag` to be suffixed with `-rootless`, e.g., `tag: 1.20.2-0-rootless`.
-
-By default Renovate adds digest after the `tag`.
+By default Renovate adds digest after `<tag>`.
 To comply with the Forgejo helm chart definition of the digest parameter, a "customManagers" definition is required:
 
 ```json
