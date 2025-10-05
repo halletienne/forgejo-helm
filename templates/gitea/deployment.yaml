@@ -227,7 +227,7 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
-            {{- if .Values.gitea.admin.username }}
+            {{- if or .Values.gitea.admin.existingSecret (.Values.gitea.admin.username) }}
             - name: GITEA_ADMIN_USERNAME
               valueFrom:
                 secretKeyRef:
