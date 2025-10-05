@@ -28,7 +28,7 @@
 - [Metrics and profiling](#metrics-and-profiling)
 - [Pod annotations](#pod-annotations)
 - [Themes](#themes)
-- [Using Renovate](#renovate)
+- [Using Renovate](#using-renovate)
 - [Parameters](#parameters)
   - [Global](#global)
   - [strategy](#strategy)
