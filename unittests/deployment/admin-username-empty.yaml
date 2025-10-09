@@ -8,7 +8,7 @@ templates:
 tests:
   - it: env vars are not present
     set:
-      gitea.admin.username: ""
+      gitea.admin.username: ''
     template: templates/gitea/deployment.yaml
     asserts:
       - isNull:

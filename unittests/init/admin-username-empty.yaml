@@ -7,7 +7,7 @@ templates:
 tests:
   - it: does not contains configure_admin_user section
     set:
-      gitea.admin.username: ""
+      gitea.admin.username: ''
     asserts:
       - notMatchRegex:
           path: stringData["configure_gitea.sh"]

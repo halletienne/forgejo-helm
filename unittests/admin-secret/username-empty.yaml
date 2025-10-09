@@ -7,7 +7,7 @@ templates:
 tests:
   - it: renders nothing
     set:
-      gitea.admin.username: ""
+      gitea.admin.username: ''
     asserts:
       - hasDocuments:
           count: 0
