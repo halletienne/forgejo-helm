@@ -439,13 +439,24 @@ gitea:
   ## @param gitea.metrics.enabled Enable Forgejo metrics
   ## @param gitea.metrics.serviceMonitor.enabled Enable Forgejo metrics service monitor
   ## @param gitea.metrics.serviceMonitor.namespace Namespace in which Prometheus is running
+  ## @param gitea.metrics.serviceMonitor.honorLabels Honor Labels and have them not be overridden by Prometheus
+  ## @param gitea.metrics.serviceMonitor.namespaceSelector Selector based on the namespace
   metrics:
     enabled: false
     serviceMonitor:
       enabled: false
       namespace: ''
-      #  additionalLabels:
-      #    prometheus-release: prom1
+      honorLabels: false
+      # interval: 30s
+      # scrapeTimeout: 30s
+      namespaceSelector: {}
+      # namespaceSelector:
+      #   matchNames:
+      #   - forgejo-namespace
+      # additionalLabels:
+      #   prometheus-release: prom1
+      # additionalMatchLabels:
+      #   custom-label: forgejo-custom
 
   ## @param gitea.ldap LDAP configuration
   ldap: []

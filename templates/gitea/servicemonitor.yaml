@@ -10,9 +10,20 @@ metadata:
     {{- toYaml .Values.gitea.metrics.serviceMonitor.additionalLabels | nindent 4 }}
     {{- end }}
 spec:
+  endpoints:
+  - honorLabels: {{- include ".Values.gitea.metrics.serviceMonitor.honorLabels" . }}
+    interval: {{ default "30s" .Values.gitea.metrics.serviceMonitor.interval }}
+    scrapeTimeout: {{ default "30s" .Values.gitea.metrics.serviceMonitor.scrapeTimeout }}
+    path: /metrics
+    port: http
+    scheme: http
+  jobLabel: forgejo
+  {{- with .Values.gitea.metrics.serviceMonitor.namespaceSelector }}
+  namespaceSelector:
+  {{- toYaml .Values.gitea.metrics.serviceMonitor.namespaceSelector | nindent 4 }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "gitea.selectorLabels" . | nindent 6 }}
-  endpoints:
-  - port: http
+      {{- include ".Values.gitea.metrics.serviceMonitor.additionalMatchLabels" . | nindent 6 }}
 {{- end -}}
