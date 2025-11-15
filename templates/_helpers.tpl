@@ -165,7 +165,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{- define "gitea.public_protocol" -}}
-{{- if and .Values.ingress.enabled (gt (len .Values.ingress.tls) 0) -}}
+{{- if or (and .Values.ingress.enabled (gt (len .Values.ingress.tls) 0)) .Values.httpRoute.enabled -}}
 https
 {{- else -}}
 {{ .Values.gitea.config.server.PROTOCOL }}
@@ -285,6 +285,9 @@ https
   {{- if not (.Values.gitea.config.server.DOMAIN) -}}
     {{- if gt (len .Values.ingress.hosts) 0 -}}
       {{- $_ := set .Values.gitea.config.server "DOMAIN" ( tpl (index .Values.ingress.hosts 0).host $) -}}
+      {{- if and (.Values.httpRoute.enabled) (gt (len .Values.httpRoute.hostnames) 0) -}}
+        {{- $_ := set .Values.gitea.config.server "DOMAIN" ( tpl (index .Values.httpRoute.hostnames 0) $) -}}
+      {{- end -}}
     {{- else -}}
       {{- $_ := set .Values.gitea.config.server "DOMAIN" (include "gitea.default_domain" .) -}}
     {{- end -}}
