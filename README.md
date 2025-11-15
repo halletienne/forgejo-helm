@@ -922,6 +922,7 @@ To comply with the Forgejo helm chart definition of the digest parameter, a "cus
 | `httpRoute.matches.path.value` | Path value for matching incoming requests                                                | `/`          |
 | `httpRoute.matches.timeouts`   | Object containing timeouts.                                                              | `{}`         |
 | `httpRoute.filters`            | Filters to apply on HTTP requests, such as header rewrites or request redirects          | `[]`         |
+| `httpRoute.port`               | Use different backend port. Must be an integer.                                          | `nil`        |
 
 ### Route
 
