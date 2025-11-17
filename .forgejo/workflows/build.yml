@@ -75,7 +75,7 @@ jobs:
       - run: helm dependency build
 
       - run: yamllint -f colored .
-      - run: helm lint
+      - run: helm lint .
       - run: helm template --debug gitea-helm .
       - run: make unittests
       - run: ct lint --config tools/ct.yml --charts .
