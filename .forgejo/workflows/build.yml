@@ -70,7 +70,7 @@ jobs:
           version: ${{ env.HELM_VERSION }}
 
       - name: install helm-unittest
-        run: helm plugin install --version ${{ env.HELM_UNITTEST_VERSION }} https://github.com/helm-unittest/helm-unittest
+        run: helm plugin install --verify=false --version ${{ env.HELM_UNITTEST_VERSION }} https://github.com/helm-unittest/helm-unittest
 
       - run: helm dependency build
 
