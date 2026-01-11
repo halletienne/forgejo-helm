@@ -299,7 +299,7 @@ affinity: {}
 topologySpreadConstraints: []
 
 ## @param dnsPolicy dnsPolicy for the deployment
-dnsPolicy: ""
+dnsPolicy: ''
 
 ## @param dnsConfig dnsConfig for the deployment
 dnsConfig: {}
