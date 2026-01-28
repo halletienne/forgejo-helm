@@ -84,7 +84,7 @@ jobs:
     needs:
       - lint-node
       - lint-helm
-    runs-on: k8s
+    runs-on: k8s-testing
 
     strategy:
       matrix:
