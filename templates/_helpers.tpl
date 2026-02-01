@@ -283,11 +283,10 @@ https
     {{- $_ := set .Values.gitea.config.server "PROTOCOL" "http" -}}
   {{- end -}}
   {{- if not (.Values.gitea.config.server.DOMAIN) -}}
-    {{- if gt (len .Values.ingress.hosts) 0 -}}
+    {{- if and (.Values.httpRoute.enabled) (gt (len .Values.httpRoute.hostnames) 0) -}}
+      {{- $_ := set .Values.gitea.config.server "DOMAIN" ( tpl (index .Values.httpRoute.hostnames 0) $) -}}
+    {{- else if gt (len .Values.ingress.hosts) 0 -}}
       {{- $_ := set .Values.gitea.config.server "DOMAIN" ( tpl (index .Values.ingress.hosts 0).host $) -}}
-      {{- if and (.Values.httpRoute.enabled) (gt (len .Values.httpRoute.hostnames) 0) -}}
-        {{- $_ := set .Values.gitea.config.server "DOMAIN" ( tpl (index .Values.httpRoute.hostnames 0) $) -}}
-      {{- end -}}
     {{- else -}}
       {{- $_ := set .Values.gitea.config.server "DOMAIN" (include "gitea.default_domain" .) -}}
     {{- end -}}
