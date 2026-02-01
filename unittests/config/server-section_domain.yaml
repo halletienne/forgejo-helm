@@ -92,3 +92,19 @@ tests:
         matchRegex:
           path: stringData.server
           pattern: \nPROTOCOL=http\n
+
+  ################################################
+
+  - it: '[httpRoute] [provided via values] terminate false'
+    template: templates/gitea/config.yaml
+    set:
+      httpRoute:
+        enabled: true
+        hostnames:
+          - provided.example.com
+        terminate: false
+    asserts:
+      - documentIndex: 0
+        matchRegex:
+          path: stringData.server
+          pattern: \nROOT_URL=http://provided.example.com

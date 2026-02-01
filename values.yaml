@@ -196,6 +196,7 @@ ingress:
 ## @param httpRoute.matches.timeouts Object containing timeouts.
 ## @param httpRoute.filters Filters to apply on HTTP requests, such as header rewrites or request redirects
 ## @param httpRoute.port Use different backend port. Must be an integer.
+## @param httpRoute.terminate wether the Gateway listener terminates the TLS connection. This just affects the forgejo `ROOT_URL` configuration.
 httpRoute:
   enabled: false
   annotations: {}
@@ -218,6 +219,7 @@ httpRoute:
   #       - name: X-Forwarded-Proto
   #         value: https
   port:
+  terminate: true
 
 ## @section Route
 ## @param route.enabled Enable route

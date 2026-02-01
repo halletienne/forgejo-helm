@@ -912,17 +912,18 @@ To comply with the Forgejo helm chart definition of the digest parameter, a "cus
 
 ### Gateway-API HTTPRoute
 
-| Name                           | Description                                                                              | Value        |
-| ------------------------------ | ---------------------------------------------------------------------------------------- | ------------ |
-| `httpRoute.enabled`            | Enables Gateway API HTTPRoute as a replacement for traditional Ingress resources         | `false`      |
-| `httpRoute.annotations`        | Annotations to add to the HTTPRoute resource                                             | `{}`         |
-| `httpRoute.parentRefs`         | List of parentRefs for the HTTPRoute, typically referencing the Gateway(name, namespace) | `[]`         |
-| `httpRoute.hostnames`          | Hostnames this HTTPRoute applies to                                                      | `[]`         |
-| `httpRoute.matches.path.type`  | Type of path match (e.g., PathPrefix or Exact or RegularExpression)                      | `PathPrefix` |
-| `httpRoute.matches.path.value` | Path value for matching incoming requests                                                | `/`          |
-| `httpRoute.matches.timeouts`   | Object containing timeouts.                                                              | `{}`         |
-| `httpRoute.filters`            | Filters to apply on HTTP requests, such as header rewrites or request redirects          | `[]`         |
-| `httpRoute.port`               | Use different backend port. Must be an integer.                                          | `nil`        |
+| Name                           | Description                                                                                                        | Value        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ | ------------ |
+| `httpRoute.enabled`            | Enables Gateway API HTTPRoute as a replacement for traditional Ingress resources                                   | `false`      |
+| `httpRoute.annotations`        | Annotations to add to the HTTPRoute resource                                                                       | `{}`         |
+| `httpRoute.parentRefs`         | List of parentRefs for the HTTPRoute, typically referencing the Gateway(name, namespace)                           | `[]`         |
+| `httpRoute.hostnames`          | Hostnames this HTTPRoute applies to                                                                                | `[]`         |
+| `httpRoute.matches.path.type`  | Type of path match (e.g., PathPrefix or Exact or RegularExpression)                                                | `PathPrefix` |
+| `httpRoute.matches.path.value` | Path value for matching incoming requests                                                                          | `/`          |
+| `httpRoute.matches.timeouts`   | Object containing timeouts.                                                                                        | `{}`         |
+| `httpRoute.filters`            | Filters to apply on HTTP requests, such as header rewrites or request redirects                                    | `[]`         |
+| `httpRoute.port`               | Use different backend port. Must be an integer.                                                                    | `nil`        |
+| `httpRoute.terminate`          | wether the Gateway listener terminates the TLS connection. This just affects the Forgejo `ROOT_URL` configuration. | `true`       |
 
 ### Route
 
